@@ -6,14 +6,11 @@
 name: 2. Publish cyt-tool-compressor to PyPI
 
 on:
-  workflow_run:
-    workflows: ["1. Publish cyt-tool-compressor to crates.io"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       version:
-        description: Semver X.Y.Z (optional; uses parent artifact when empty)
-        required: false
+        description: Semver X.Y.Z (release tag vX.Y.Z must exist)
+        required: true
 
 permissions:
   contents: read
@@ -22,9 +19,6 @@ permissions:
 jobs:
   resolve-version:
     name: Resolve release version
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.parse.outputs.version }}
@@ -35,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ github.event.inputs.version }}
-          PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
+          PARENT_RUN_ID: ""
         run: bash scripts/publish/ci-resolve-version.sh
 
   post-crates-delay:
@@ -143,9 +137,6 @@ jobs:
   publish:
     name: Upload to PyPI
     needs: [build-wheels, build-sdist, resolve-version]
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment:
       name: pypi

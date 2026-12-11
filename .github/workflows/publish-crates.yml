@@ -2,8 +2,8 @@
 #
 # On tag push (parallel):
 #   publish-c-ffi.yml       -> GitHub Release C FFI + sdk/go/vX.Y.Z
-#   publish-npm.yml         -> after this workflow succeeds (workflow_run)
-#   publish-pypi.yml        -> after this workflow succeeds (workflow_run)
+#   publish-npm.yml         -> dispatched below (OIDC entry workflow)
+#   publish-pypi.yml        -> dispatched below
 #   e2e-published-sdk.yml   -> after this workflow succeeds (C/Go E2E gate on publish-c-ffi.yml)
 #
 # Trusted publishing: https://crates.io/crates/cyt-tool-compressor/settings/publishing
@@ -84,6 +84,7 @@ jobs:
       url: https://crates.io/crates/cyt-tool-compressor
     permissions:
       id-token: write
+      actions: write
     env:
       VERSION: ${{ needs.verify.outputs.version }}
     steps:
@@ -112,3 +113,12 @@ jobs:
           name: cyt-tool-compressor-release-version
           path: cyt-tool-compressor-release-version.txt
           if-no-files-found: error
+
+      - name: Dispatch npm and PyPI publish workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish-npm.yml -f "version=${VERSION}"
+          gh workflow run publish-pypi.yml -f "version=${VERSION}"
