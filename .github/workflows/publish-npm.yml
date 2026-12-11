@@ -1,4 +1,4 @@
-# Publish cyt-tool-compressor to npm after crates.io publish succeeds.
+# Publish cyt-tool-compressor to npm after the crates.io publish workflow succeeds.
 #
 # npm package: cyt-tool-compressor
 # Trusted publisher: workflow publish-npm.yml, environment npm
@@ -38,20 +38,20 @@ jobs:
           PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: bash scripts/publish/ci-resolve-version.sh
 
-  wait-for-crate:
-    name: Wait for cyt-tool-compressor on crates.io
+  post-crates-delay:
+    name: Pause after crates.io workflow
     needs: resolve-version
     if: needs.resolve-version.outputs.version != ''
     runs-on: ubuntu-latest
-    env:
-      CYT_TC_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bash scripts/publish/wait-crates-io.sh
+      - name: Brief delay for crates.io index
+        run: |
+          echo "crates.io publish workflow succeeded; pausing 30s before npm build..."
+          sleep 30
 
   build-native:
     name: Build native (${{ matrix.target }})
-    needs: [resolve-version, wait-for-crate]
+    needs: [resolve-version, post-crates-delay]
     runs-on: ${{ matrix.os }}
     env:
       VERSION: ${{ needs.resolve-version.outputs.version }}

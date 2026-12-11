@@ -30,11 +30,13 @@ endif()
 set(CYT_TC_ARTIFACT "${CYT_TC_TARGET_DIR}/${CYT_TC_RUST_TARGET}/${CYT_TC_LIB_PROFILE}")
 
 if(APPLE)
-    set(CYT_TC_STATIC "${CYT_TC_ARTIFACT}/libcyt_tool_compressor.a")
+    set(CYT_TC_LINK_LIB "${CYT_TC_ARTIFACT}/libcyt_tool_compressor.a")
 elseif(WIN32)
-    set(CYT_TC_STATIC "${CYT_TC_ARTIFACT}/cyt_tool_compressor.lib")
+    # Link the cdylib (not staticlib .lib) — static archive omits Windows API deps (LNK2019).
+    set(CYT_TC_IMPORT_LIB "${CYT_TC_ARTIFACT}/cyt_tool_compressor.dll.lib")
+    set(CYT_TC_DLL "${CYT_TC_ARTIFACT}/cyt_tool_compressor.dll")
 else()
-    set(CYT_TC_STATIC "${CYT_TC_ARTIFACT}/libcyt_tool_compressor.a")
+    set(CYT_TC_LINK_LIB "${CYT_TC_ARTIFACT}/libcyt_tool_compressor.a")
 endif()
 
 add_custom_target(
@@ -48,11 +50,34 @@ add_custom_target(
 add_executable(cyt_tc_smoke tests/smoke.c)
 target_include_directories(cyt_tc_smoke PRIVATE "${CYT_TC_INCLUDE}")
 add_dependencies(cyt_tc_smoke cyt_tc_rust_build)
-target_link_libraries(cyt_tc_smoke PRIVATE "${CYT_TC_STATIC}")
+if(WIN32)
+    add_library(cyt_tool_compressor_ffi SHARED IMPORTED GLOBAL)
+    add_dependencies(cyt_tool_compressor_ffi cyt_tc_rust_build)
+    set_target_properties(
+        cyt_tool_compressor_ffi
+        PROPERTIES
+            IMPORTED_LOCATION "${CYT_TC_DLL}"
+            IMPORTED_IMPLIB "${CYT_TC_IMPORT_LIB}"
+    )
+    target_link_libraries(cyt_tc_smoke PRIVATE cyt_tool_compressor_ffi)
+else()
+    target_link_libraries(cyt_tc_smoke PRIVATE "${CYT_TC_LINK_LIB}")
+endif()
 if(APPLE)
     target_link_libraries(cyt_tc_smoke PRIVATE c++ resolv)
-elseif(UNIX)
+elseif(UNIX AND NOT WIN32)
     target_link_libraries(cyt_tc_smoke PRIVATE stdc++ pthread dl m)
+endif()
+
+if(WIN32)
+    add_custom_command(
+        TARGET cyt_tc_smoke
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CYT_TC_DLL}"
+            $<TARGET_FILE_DIR:cyt_tc_smoke>
+        COMMENT "Copy cyt_tool_compressor.dll beside smoke test"
+    )
 endif()
 
 enable_testing()

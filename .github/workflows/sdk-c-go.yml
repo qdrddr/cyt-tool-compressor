@@ -84,8 +84,14 @@ jobs:
       - name: Configure CMake (c)
         shell: bash
         run: |
+          cmake_platform=()
+          case "${{ matrix.target }}" in
+            aarch64-pc-windows-msvc) cmake_platform=(-A ARM64) ;;
+            x86_64-pc-windows-msvc) cmake_platform=(-A x64) ;;
+          esac
           cmake -S sdk/c -B sdk/c/build -DCMAKE_BUILD_TYPE=Release \
-            -DCYT_TC_RUST_TARGET=${{ matrix.target }}
+            -DCYT_TC_RUST_TARGET=${{ matrix.target }} \
+            "${cmake_platform[@]}"
 
       - name: Build and test c
         shell: bash

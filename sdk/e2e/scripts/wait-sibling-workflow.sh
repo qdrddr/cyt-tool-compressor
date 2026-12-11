@@ -9,21 +9,32 @@ SLEEP="${WAIT_SIBLING_SLEEP_SECS:-20}"
 
 JQ_LATEST_RUN="$(
 	cat <<'EOF'
-([.[] | select(.headBranch == $tag or (.displayTitle | test($tag)))]
-| sort_by(.createdAt) | reverse | .[0])
-// ([.[] | select(.event == "workflow_run")]
-| sort_by(.createdAt) | reverse | .[0])
-// empty
+[.[] | select(
+  .headBranch == $tag
+  or (.displayTitle | test($tag))
+  or ($sha != "" and .headSha == $sha)
+)]
+| sort_by(.createdAt) | reverse | .[0] // empty
 EOF
 )"
 readonly JQ_LATEST_RUN
 
+release_sha() {
+	if git rev-parse --verify -q "${TAG}^{commit}" >/dev/null 2>&1; then
+		git rev-parse "${TAG}^{commit}"
+		return 0
+	fi
+	git ls-remote origin "refs/tags/${TAG}" 2>/dev/null | awk 'NR==1 { print $1; exit }'
+}
+
 latest_run() {
+	local sha
+	sha="$(release_sha || true)"
 	gh run list \
 		--workflow="$WORKFLOW" \
-		--limit 20 \
-		--json databaseId,status,conclusion,headBranch,displayTitle,createdAt,event \
-		--jq --arg tag "$TAG" "$JQ_LATEST_RUN"
+		--limit 30 \
+		--json databaseId,status,conclusion,headBranch,headSha,displayTitle,createdAt,event |
+		jq --arg tag "$TAG" --arg sha "$sha" "$JQ_LATEST_RUN"
 }
 
 attempt=0

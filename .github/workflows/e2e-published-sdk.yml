@@ -46,6 +46,7 @@ jobs:
       - name: Require successful crates publish workflow
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-crates.yml
 
   gate-pypi-publish:
@@ -60,6 +61,7 @@ jobs:
       - name: Require successful PyPI publish workflow
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-pypi.yml
 
   gate-npm-publish:
@@ -74,6 +76,7 @@ jobs:
       - name: Require successful npm publish workflow
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-npm.yml
 
   gate-c-ffi-release:
@@ -88,6 +91,7 @@ jobs:
       - name: Require successful C FFI GitHub Release workflow
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-c-ffi.yml
 
   e2e-rust:
