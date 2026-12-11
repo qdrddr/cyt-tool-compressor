@@ -1,6 +1,6 @@
 [project]
 name = "cyt-tool-compressor-dev"
-version = "2.18.5"
+version = "2.18.6"
 description = "Dev dependencies for cyt-tool-compressor repository hooks"
 requires-python = ">=3.12,<4.0"
 readme = "README.md"
