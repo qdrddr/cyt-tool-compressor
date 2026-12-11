@@ -13,7 +13,6 @@ pub struct FixtureFile {
 
 pub fn load_fixture(name: &str) -> FixtureFile {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
         .join("tests/fixtures")
         .join(name);
     let raw = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));

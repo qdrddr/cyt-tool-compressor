@@ -5,7 +5,7 @@ message: >-
   Do not include! or #[path] source from sibling monorepo directories. Depend
   on published crates from crates.io instead.
 files:
-  - cyt-tool-compressor/**
+  - src/**
   - tests/rust/**
 rule:
   any:

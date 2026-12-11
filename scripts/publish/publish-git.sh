@@ -40,7 +40,7 @@ validate_tag() {
 
 version_files() {
 	cat <<EOF
-${ROOT}/cyt-tool-compressor/Cargo.toml
+${ROOT}/Cargo.toml
 ${ROOT}/Cargo.lock
 ${ROOT}/pyproject.toml
 ${ROOT}/uv.lock

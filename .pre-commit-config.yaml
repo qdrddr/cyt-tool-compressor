@@ -21,13 +21,13 @@ repos:
         entry: cargo clippy -p cyt-tool-compressor --all-features -- -D warnings
         language: system
         pass_filenames: false
-        files: ^(cyt-tool-compressor/|tests/rust/|Cargo\.(toml|lock))
+        files: ^(src/|tests/rust/|Cargo\.(toml|lock))
       - id: cargo-test
         name: cargo test (cyt-tool-compressor)
         entry: cargo test -p cyt-tool-compressor
         language: system
         pass_filenames: false
-        files: ^(cyt-tool-compressor/|tests/rust/|Cargo\.(toml|lock))
+        files: ^(src/|tests/rust/|Cargo\.(toml|lock))
       - id: shellcheck
         name: ShellCheck v0.11.0
         entry: bash scripts/pre-commit-hooks/shellcheck-precommit.sh
@@ -43,7 +43,7 @@ repos:
         entry: ast-grep scan -c sgconfig.yml
         language: system
         pass_filenames: false
-        files: ^(\.ast-grep/|sgconfig\.yml|cyt-tool-compressor/|tests/rust/|sdk/python/|sdk/typescript/|Cargo\.toml)
+        files: ^(\.ast-grep/|sgconfig\.yml|src/|tests/rust/|sdk/python/|sdk/typescript/|Cargo\.toml)
 
   - repo: https://github.com/scop/pre-commit-shfmt
     rev: v3.14.1-1

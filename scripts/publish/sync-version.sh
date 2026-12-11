@@ -2,7 +2,7 @@
 # Propagate one semver across cyt-tool-compressor manifests and refresh lockfiles.
 #
 # Usage: ./scripts/publish/sync-version.sh [VERSION]
-# VERSION defaults to cyt-tool-compressor/Cargo.toml package version.
+# VERSION defaults to root Cargo.toml package version.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # shellcheck source=scripts/publish/lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
-CRATE_TOML="${ROOT}/cyt-tool-compressor/Cargo.toml"
+CRATE_TOML="${ROOT}/Cargo.toml"
 SDK_PY="${ROOT}/sdk/python/pyproject.toml"
 TS_PKG="${ROOT}/sdk/typescript/package.json"
 C_CMAKE="${ROOT}/sdk/c/CMakeLists.txt"

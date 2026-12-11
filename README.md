@@ -28,7 +28,7 @@ Protocols: `anthropic/message`, `openai/completions`, `openai/responses`.
 
 ## C FFI
 
-Build with `--features ffi`. See `cyt-tool-compressor/cyt_tool_compressor.h` and `sdk/c/`.
+Build with `--features ffi`. See `cyt_tool_compressor.h` and `sdk/c/`.
 
 ```c
 int cyt_tc_transform(const char *protocol, const char *request_json,

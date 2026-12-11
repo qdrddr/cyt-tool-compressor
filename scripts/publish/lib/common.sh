@@ -17,7 +17,7 @@ require_command() {
 
 read_crate_version() {
 	local root="$1"
-	grep -E '^version[[:space:]]*=' "${root}/cyt-tool-compressor/Cargo.toml" |
+	grep -E '^version[[:space:]]*=' "${root}/Cargo.toml" |
 		head -1 |
 		sed -E 's/^version[[:space:]]*=[[:space:]]*"(.*)".*/\1/'
 }

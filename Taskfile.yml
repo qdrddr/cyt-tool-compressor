@@ -32,7 +32,7 @@ tasks:
   python-test:
     desc: maturin develop + pytest (sdk/python)
     cmds:
-      - "{{.RTK}} uv run --project sdk/python maturin develop --manifest-path cyt-tool-compressor/Cargo.toml --features python"
+      - "{{.RTK}} uv run --project sdk/python maturin develop --manifest-path Cargo.toml --features python"
       - "{{.RTK}} uv run --project sdk/python pytest -q"
 
   go-test:

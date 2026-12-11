@@ -49,7 +49,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install maturin==1.16.0 pytest
-      - run: maturin develop --manifest-path ../../cyt-tool-compressor/Cargo.toml --features python
+      - run: maturin develop --manifest-path ../../Cargo.toml --features python
         working-directory: sdk/python
       - run: pytest -q
         working-directory: sdk/python

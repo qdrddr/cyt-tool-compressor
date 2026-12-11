@@ -45,7 +45,7 @@ version="$(assert_versions_aligned "${ROOT}")"
 echo "publishing cyt-tool-compressor-sdk==${version} to PyPI"
 
 cd "${SDK_DIR}"
-uv run maturin build --release --manifest-path ../../cyt-tool-compressor/Cargo.toml --features python --out "${DIST_DIR}"
+uv run maturin build --release --manifest-path ../../Cargo.toml --features python --out "${DIST_DIR}"
 uv build --sdist --out-dir "${DIST_DIR}"
 
 shopt -s nullglob

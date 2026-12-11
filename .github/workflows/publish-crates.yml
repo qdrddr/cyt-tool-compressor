@@ -55,8 +55,8 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          grep -qxF "version = \"${V}\"" cyt-tool-compressor/Cargo.toml ||
-            { echo "::error::cyt-tool-compressor/Cargo.toml version != ${V}"; fail=1; }
+          grep -qxF "version = \"${V}\"" Cargo.toml ||
+            { echo "::error::Cargo.toml version != ${V}"; fail=1; }
           grep -qxF "version = \"${V}\"" sdk/python/pyproject.toml ||
             { echo "::error::sdk/python/pyproject.toml version != ${V}"; fail=1; }
           grep -qF "\"version\": \"${V}\"," sdk/typescript/package.json ||
