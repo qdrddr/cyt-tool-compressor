@@ -1,6 +1,9 @@
-# Publish cyt-tool-compressor-sdk to npm after crates.io publish succeeds.
+# Publish cyt-tool-compressor to npm after crates.io publish succeeds.
+#
+# npm package: cyt-tool-compressor
+# Trusted publisher: workflow publish-npm.yml, environment npm
 
-name: 2. Publish cyt-tool-compressor-sdk to npm
+name: 2. Publish cyt-tool-compressor to npm
 
 on:
   workflow_run:
@@ -107,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(sdk/typescript/cyt-tool-compressor-sdk.*.node)
+          files=(sdk/typescript/cyt-tool-compressor.*.node)
           if [[ ${#files[@]} -ne 1 ]]; then
             echo "::error::expected one .node, got ${#files[@]}: ${files[*]}"
             ls -la sdk/typescript/
@@ -123,7 +126,7 @@ jobs:
           if-no-files-found: error
 
   package:
-    name: Pack SDK for npm
+    name: Pack for npm
     needs: [build-native, resolve-version]
     if: |
       github.event_name == 'workflow_dispatch' ||
@@ -162,7 +165,7 @@ jobs:
             mv -f "$file" .
           done < <(find artifacts -name '*.node' -print0)
           rm -rf artifacts
-          mapfile -t nodes < <(find . -maxdepth 1 -name 'cyt-tool-compressor-sdk.*.node' -print | sort)
+          mapfile -t nodes < <(find . -maxdepth 1 -name 'cyt-tool-compressor.*.node' -print | sort)
           expected=5
           if [[ ${#nodes[@]} -ne ${expected} ]]; then
             echo "::error::expected ${expected} .node files, found ${#nodes[@]}"
@@ -187,15 +190,15 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Upload SDK to npm
+    name: Upload to npm
     needs: [package, resolve-version]
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment:
-      name: npm-sdk
-      url: https://www.npmjs.com/package/cyt-tool-compressor-sdk
+      name: npm
+      url: https://www.npmjs.com/package/cyt-tool-compressor
     permissions:
       id-token: write
     steps:

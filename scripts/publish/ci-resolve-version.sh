@@ -4,7 +4,7 @@ set -euo pipefail
 
 INPUT_VERSION="${INPUT_VERSION:-}"
 PARENT_RUN_ID="${PARENT_RUN_ID:-}"
-ARTIFACT_NAME="${ARTIFACT_NAME:-cyt-tc-release-version}"
+ARTIFACT_NAME="${ARTIFACT_NAME:-cyt-tool-compressor-release-version}"
 
 version=""
 
@@ -21,7 +21,7 @@ elif [[ -n "${PARENT_RUN_ID}" ]]; then
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "${tmp}"' EXIT
 	gh run download "${PARENT_RUN_ID}" -n "${ARTIFACT_NAME}" -D "${tmp}"
-	version="$(tr -d '[:space:]' <"${tmp}/cyt-tc-release-version.txt")"
+	version="$(tr -d '[:space:]' <"${tmp}/cyt-tool-compressor-release-version.txt")"
 else
 	echo "error: set INPUT_VERSION or PARENT_RUN_ID" >&2
 	exit 1

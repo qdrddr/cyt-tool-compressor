@@ -6,8 +6,8 @@
 | `publish-git.sh`    | Bump, `task ci`, commit, tag `vX.Y.Z`, GitHub Release → CI |
 | `publish.sh`        | Re-push existing version tag (optional `--bootstrap-npm`)  |
 | `publish-crates.sh` | Manual `cargo publish -p cyt-tool-compressor`              |
-| `publish-pypi.sh`   | Manual PyPI upload (`cyt-tool-compressor-sdk`)             |
-| `publish-npm.sh`    | Manual npm upload (`cyt-tool-compressor-sdk`)              |
+| `publish-pypi.sh`   | Manual PyPI upload (`cyt-tool-compressor`)                 |
+| `publish-npm.sh`    | Manual npm upload (`cyt-tool-compressor`)                  |
 
 ## Routine release
 
@@ -18,13 +18,13 @@
 CI order:
 
 1. `.github/workflows/publish-crates.yml` — **crates.io** `cyt-tool-compressor`
-1. `.github/workflows/publish-pypi-sdk.yml` — **PyPI** `cyt-tool-compressor-sdk`
-1. `.github/workflows/publish-npm-sdk.yml` — **npm** `cyt-tool-compressor-sdk`
+1. `.github/workflows/publish-pypi.yml` — **PyPI** `cyt-tool-compressor`
+1. `.github/workflows/publish-npm.yml` — **npm** `cyt-tool-compressor`
 
 ## One-time registry setup
 
 - **crates.io** trusted publisher → workflow `publish-crates.yml`, environment `crates`
-- **PyPI** trusted publisher → project `cyt-tool-compressor-sdk`, workflow `publish-pypi-sdk.yml`, environment `pypi-sdk`
-- **npm** trusted publisher → package `cyt-tool-compressor-sdk`, workflow `publish-npm-sdk.yml`, environment `npm-sdk`
+- **PyPI** trusted publisher → project `cyt-tool-compressor`, workflow `publish-pypi.yml`, environment `pypi`
+- **npm** trusted publisher → package `cyt-tool-compressor`, workflow `publish-npm.yml`, environment `npm`
 
 First publish on each registry may require a manual run of `publish-crates.sh`, `publish-pypi.sh`, or `publish-npm.sh` with credentials.

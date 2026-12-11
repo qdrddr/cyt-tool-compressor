@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Manual bootstrap or emergency publish of cyt-tool-compressor-sdk to PyPI.
+# Manual bootstrap or emergency publish of cyt-tool-compressor to PyPI.
 #
-# Normal releases: publish-git.sh -> publish-pypi-sdk.yml (cibuildwheel on CI).
+# Normal releases: publish-git.sh -> publish-pypi.yml (cibuildwheel on CI).
 #
 # Usage: ./scripts/publish/publish-pypi.sh
 set -euo pipefail
@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib/common.sh"
 ROOT="$(publish_root "${SCRIPT_DIR}")"
 SDK_DIR="${ROOT}/sdk/python"
-DIST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cyt-tc-sdk-dist.XXXXXX")"
+DIST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cyt-tool-compressor-dist.XXXXXX")"
 trap 'rm -rf "${DIST_DIR}"' EXIT
 
 # shellcheck source=scripts/lib/shorten-paths.sh
@@ -23,7 +23,7 @@ usage() {
 	cat <<EOF
 Usage: $(basename "$0")
 
-Build and publish cyt-tool-compressor-sdk to PyPI from ${SDK_DIR}.
+Build and publish cyt-tool-compressor to PyPI from ${SDK_DIR}.
 Version must be aligned across manifests (run sync-version.sh first).
 
 CI builds all platforms; this script builds the current platform only.
@@ -42,23 +42,23 @@ fi
 require_command uv
 version="$(assert_versions_aligned "${ROOT}")"
 
-echo "publishing cyt-tool-compressor-sdk==${version} to PyPI"
+echo "publishing cyt-tool-compressor==${version} to PyPI"
 
 cd "${SDK_DIR}"
 uv run maturin build --release --manifest-path ../../Cargo.toml --features python --out "${DIST_DIR}"
 uv build --sdist --out-dir "${DIST_DIR}"
 
 shopt -s nullglob
-artifacts=("${DIST_DIR}"/cyt_tool_compressor_sdk-"${version}"-*.whl "${DIST_DIR}"/cyt_tool_compressor_sdk-"${version}".tar.gz)
+artifacts=("${DIST_DIR}"/cyt_tool_compressor-"${version}"-*.whl "${DIST_DIR}"/cyt_tool_compressor-"${version}".tar.gz)
 shopt -u nullglob
 if ((${#artifacts[@]} == 0)); then
-	echo "error: no cyt_tool_compressor_sdk-${version} artifacts were built" >&2
+	echo "error: no cyt_tool_compressor-${version} artifacts were built" >&2
 	exit 1
 fi
 
 uv publish --publish-url https://upload.pypi.org/legacy/ "${artifacts[@]}"
 
 cat <<EOF | shorten_paths
-published cyt-tool-compressor-sdk==${version} to PyPI
-  https://pypi.org/project/cyt-tool-compressor-sdk/${version}/
+published cyt-tool-compressor==${version} to PyPI
+  https://pypi.org/project/cyt-tool-compressor/${version}/
 EOF

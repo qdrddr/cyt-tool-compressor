@@ -32,10 +32,10 @@ tag="v${version}"
 
 if [[ ${BOOTSTRAP_NPM} -eq 1 ]]; then
 	expected_nodes=(
-		cyt-tool-compressor-sdk.linux-x64-gnu.node
-		cyt-tool-compressor-sdk.linux-arm64-gnu.node
-		cyt-tool-compressor-sdk.darwin-arm64.node
-		cyt-tool-compressor-sdk.win32-x64-msvc.node
+		cyt-tool-compressor.linux-x64-gnu.node
+		cyt-tool-compressor.linux-arm64-gnu.node
+		cyt-tool-compressor.darwin-arm64.node
+		cyt-tool-compressor.win32-x64-msvc.node
 	)
 	missing=()
 	for node in "${expected_nodes[@]}"; do

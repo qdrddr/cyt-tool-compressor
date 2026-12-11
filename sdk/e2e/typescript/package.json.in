@@ -1,0 +1,11 @@
+{
+  "name": "cyt-tool-compressor-registry-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/registry-smoke.mjs"
+  },
+  "dependencies": {
+    "cyt-tool-compressor": "@CYT_RELEASE_VERSION@"
+  }
+}

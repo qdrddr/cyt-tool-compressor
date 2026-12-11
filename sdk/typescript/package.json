@@ -1,5 +1,5 @@
 {
-  "name": "cyt-tool-compressor-sdk",
+  "name": "cyt-tool-compressor",
   "version": "2.18.5",
   "description": "TypeScript SDK for cyt-tool-compressor",
   "license": "Apache-2.0",
@@ -10,7 +10,7 @@
     "dist",
     "native.cjs",
     "native.d.ts",
-    "cyt-tool-compressor-sdk.*.node",
+    "cyt-tool-compressor.*.node",
     "README.md"
   ],
   "scripts": {
@@ -28,7 +28,7 @@
     "node": ">=20"
   },
   "napi": {
-    "binaryName": "cyt-tool-compressor-sdk",
+    "binaryName": "cyt-tool-compressor",
     "targets": [
       "x86_64-unknown-linux-gnu",
       "aarch64-unknown-linux-gnu",

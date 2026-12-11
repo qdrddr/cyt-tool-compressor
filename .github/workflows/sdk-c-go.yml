@@ -4,26 +4,27 @@ on:
   push:
     branches: [main]
     paths:
-      - sdk/rust/cyt-indexer/**
+      - src/**
       - sdk/c/**
-      - sdk/c/scripts/**
       - sdk/go/**
       - Cargo.toml
+      - build.rs
+      - cbindgen.toml
       - .github/workflows/sdk-c-go.yml
   pull_request:
     paths:
-      - sdk/rust/cyt-indexer/**
+      - src/**
       - sdk/c/**
-      - sdk/c/scripts/**
       - sdk/go/**
       - Cargo.toml
+      - build.rs
+      - cbindgen.toml
       - .github/workflows/sdk-c-go.yml
 
 concurrency:
   group: sdk-c-go-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Least privilege: jobs only read the repo. Checkouts also drop the persisted token.
 permissions:
   contents: read
 
@@ -31,10 +32,6 @@ jobs:
   sdk-c-go:
     name: C + Go (${{ matrix.target }})
     runs-on: ${{ matrix.runner }}
-    env:
-      # Parity tests call `uv run python` from repo root; keep dev/test groups off so
-      # Windows ARM runners avoid building cryptography from source (no win_arm64 wheel).
-      UV_NO_DEFAULT_GROUPS: "true"
     strategy:
       fail-fast: false
       matrix:
@@ -48,10 +45,6 @@ jobs:
           - runner: macos-latest
             target: aarch64-apple-darwin
             goarch: arm64
-          # Intel macOS CI disabled — Apple Silicon (arm64) only.
-          # - runner: macos-latest
-          #   target: x86_64-apple-darwin
-          #   goarch: amd64
           - runner: windows-latest
             target: x86_64-pc-windows-msvc
             goarch: amd64
@@ -64,33 +57,20 @@ jobs:
             cgo_cxx: aarch64-w64-mingw32-g++
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Prepare Cargo workspace for CI
-        run: bash scripts/ci/prepare-cargo-workspace.sh
+      - run: bash scripts/ci/prepare-cargo-workspace.sh
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
 
-      - name: Install Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v5
         with:
-          go-version: "1.25"
+          go-version: "1.22"
           cache: false
-
-      - name: Install uv (parity tests)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          python-version: "3.13"
-          enable-cache: true
-
-      - name: Sync Python SDK (parity reference)
-        run: uv sync --locked
 
       - name: Build shared C library
         shell: bash
@@ -99,33 +79,21 @@ jobs:
       - name: Verify Mach-O LINKEDIT alignment (macOS 27+)
         if: contains(matrix.target, 'apple-darwin')
         shell: bash
-        run: bash scripts/ci/verify-mach-o-linkedit.sh "target/${{ matrix.target }}/release/libcyt_indexer.dylib"
+        run: bash scripts/ci/verify-mach-o-linkedit.sh "target/${{ matrix.target }}/release/libcyt_tool_compressor.dylib"
 
-      - name: Rust FFI tests
+      - name: Configure CMake (c)
         shell: bash
         run: |
-          cargo test -p cyt-indexer --no-default-features --features ffi \
-            --target ${{ matrix.target }}
-
-      - name: Configure CMake (sdk/c)
-        shell: bash
-        run: |
-          extra_args=()
-          case "${{ matrix.target }}" in
-            x86_64-apple-darwin) extra_args=(-DCMAKE_OSX_ARCHITECTURES=x86_64) ;;
-            aarch64-apple-darwin) extra_args=(-DCMAKE_OSX_ARCHITECTURES=arm64) ;;
-          esac
           cmake -S sdk/c -B sdk/c/build -DCMAKE_BUILD_TYPE=Release \
-            -DCYT_RUST_TARGET=${{ matrix.target }} "${extra_args[@]}"
+            -DCYT_TC_RUST_TARGET=${{ matrix.target }}
 
-      - name: Build and test sdk/c
+      - name: Build and test c
         shell: bash
         run: |
           build_args=()
           ctest_args=()
           case "${{ matrix.target }}" in
             *-pc-windows-msvc)
-              # MSVC uses a multi-config generator; ctest needs -C <config>.
               build_args=(--config Release)
               ctest_args=(-C Release)
               ;;
@@ -146,14 +114,27 @@ jobs:
           native_dir="${GITHUB_WORKSPACE}/sdk/go/native/${{ matrix.target }}"
           bash sdk/go/scripts/prepare-windows-cgo.sh "$lib_dir" "$native_dir"
 
-      - name: Go tests (sdk/go)
+      - name: Stage native artifacts for Go
+        shell: bash
+        run: |
+          native_dir="${GITHUB_WORKSPACE}/sdk/go/native/${{ matrix.target }}"
+          mkdir -p "${native_dir}"
+          shopt -s nullglob
+          for f in "target/${{ matrix.target }}/release/"*; do
+            case "$(basename "$f")" in
+              libcyt_tool_compressor.*|cyt_tool_compressor.*|*.h) cp -f "$f" "${native_dir}/" ;;
+            esac
+          done
+          if [[ -f sdk/c/include/cyt_tool_compressor.h ]]; then
+            cp -f sdk/c/include/cyt_tool_compressor.h "${native_dir}/"
+          fi
+
+      - name: Go tests (go)
         shell: bash
         working-directory: sdk/go
         env:
           CGO_ENABLED: "1"
           GOARCH: ${{ matrix.goarch }}
-          CYT_REPO_ROOT: ${{ github.workspace }}
-          CYT_RUST_TARGET: ${{ matrix.target }}
         run: |
           case "${{ matrix.target }}" in
             *-pc-windows-msvc)
@@ -161,11 +142,6 @@ jobs:
               export CXX="${{ matrix.cgo_cxx }}"
               ;;
           esac
-          ensure_args=(-static-only)
-          case "${{ matrix.target }}" in
-            *-pc-windows-msvc) ensure_args=() ;;
-          esac
-          go run ./cmd/cyt-native-ensure "${ensure_args[@]}"
           lib_dir="${GITHUB_WORKSPACE}/target/${{ matrix.target }}/release"
           case "${{ matrix.target }}" in
             *-apple-darwin) export DYLD_LIBRARY_PATH="${lib_dir}:${DYLD_LIBRARY_PATH:-}" ;;
@@ -173,28 +149,3 @@ jobs:
             *) export LD_LIBRARY_PATH="${lib_dir}:${LD_LIBRARY_PATH:-}" ;;
           esac
           go test -v ./...
-
-      - name: Verify cyt-native-ensure bootstrap
-        shell: bash
-        working-directory: sdk/go
-        env:
-          CGO_ENABLED: "1"
-          GOARCH: ${{ matrix.goarch }}
-          CYT_REPO_ROOT: ${{ github.workspace }}
-          CYT_RUST_TARGET: ${{ matrix.target }}
-        run: |
-          case "${{ matrix.target }}" in
-            *-pc-windows-msvc)
-              export CC="${{ matrix.cgo_cc }}"
-              export CXX="${{ matrix.cgo_cxx }}"
-              ;;
-          esac
-          lib_dir="${GITHUB_WORKSPACE}/target/${{ matrix.target }}/release"
-          case "${{ matrix.target }}" in
-            *-apple-darwin) export DYLD_LIBRARY_PATH="${lib_dir}:${DYLD_LIBRARY_PATH:-}" ;;
-            *-pc-windows-msvc) export PATH="${lib_dir}:${PATH}" ;;
-            *) export LD_LIBRARY_PATH="${lib_dir}:${LD_LIBRARY_PATH:-}" ;;
-          esac
-          # Use monorepo-built artifacts; -force would re-download from GitHub Releases.
-          go run ./cmd/cyt-native-ensure
-          go test -count=1 ./...

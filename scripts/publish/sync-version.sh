@@ -76,7 +76,7 @@ PY
 set_cmake_version() {
 	local version="$1"
 	sed_inplace -E \
-		"s/^project\\(cyt-tool-compressor-c VERSION [^ ]+ /project(cyt-tool-compressor-c VERSION ${version} /" \
+		"s/^project\\(cyt-tool-compressor VERSION [^ ]+ /project(cyt-tool-compressor VERSION ${version} /" \
 		"${C_CMAKE}"
 }
 

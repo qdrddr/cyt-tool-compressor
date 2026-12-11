@@ -1,18 +1,33 @@
 cmake_minimum_required(VERSION 3.16)
-project(cyt-tool-compressor-c VERSION 2.18.5 LANGUAGES C)
+project(cyt-tool-compressor VERSION 2.18.5 LANGUAGES C)
 
 set(CYT_TC_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 set(CYT_TC_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set(CYT_TC_BUILD_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/scripts/build-c-lib.sh")
 
-if(NOT DEFINED CYT_TC_TARGET_DIR)
-    if(DEFINED ENV{CARGO_TARGET_DIR} AND NOT "$ENV{CARGO_TARGET_DIR}" STREQUAL "")
-        set(CYT_TC_TARGET_DIR "$ENV{CARGO_TARGET_DIR}")
-    else()
-        set(CYT_TC_TARGET_DIR "${CYT_TC_REPO_ROOT}/target")
-    endif()
+if(NOT DEFINED CYT_TC_RUST_TARGET)
+    execute_process(
+        COMMAND rustc -vV
+        OUTPUT_VARIABLE _cyt_tc_rustc_vv
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    string(REGEX MATCH "host: ([^\n]+)" _cyt_tc_host_match "${_cyt_tc_rustc_vv}")
+    set(CYT_TC_RUST_TARGET "${CMAKE_MATCH_1}")
 endif()
 
-set(CYT_TC_ARTIFACT "${CYT_TC_TARGET_DIR}/debug")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(CYT_TC_LIB_PROFILE debug)
+else()
+    set(CYT_TC_LIB_PROFILE release)
+endif()
+
+if(DEFINED ENV{CARGO_TARGET_DIR} AND NOT "$ENV{CARGO_TARGET_DIR}" STREQUAL "")
+    set(CYT_TC_TARGET_DIR "$ENV{CARGO_TARGET_DIR}")
+else()
+    set(CYT_TC_TARGET_DIR "${CYT_TC_REPO_ROOT}/target")
+endif()
+
+set(CYT_TC_ARTIFACT "${CYT_TC_TARGET_DIR}/${CYT_TC_RUST_TARGET}/${CYT_TC_LIB_PROFILE}")
 
 if(APPLE)
     set(CYT_TC_STATIC "${CYT_TC_ARTIFACT}/libcyt_tool_compressor.a")
@@ -24,9 +39,10 @@ endif()
 
 add_custom_target(
     cyt_tc_rust_build
-    COMMAND cargo build -p cyt-tool-compressor --features ffi
+    COMMAND bash "${CYT_TC_BUILD_SCRIPT}" --target "${CYT_TC_RUST_TARGET}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
     WORKING_DIRECTORY "${CYT_TC_REPO_ROOT}"
-    COMMENT "Building cyt-tool-compressor (ffi)"
+    COMMENT "Building cyt-tool-compressor (ffi) for ${CYT_TC_RUST_TARGET}"
 )
 
 add_executable(cyt_tc_smoke tests/smoke.c)

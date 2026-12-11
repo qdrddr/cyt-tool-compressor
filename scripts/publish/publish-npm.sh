@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Manual bootstrap or emergency publish of cyt-tool-compressor-sdk to npm.
+# Manual bootstrap or emergency publish of cyt-tool-compressor to npm.
 #
-# Normal releases: publish-git.sh -> publish-npm-sdk.yml.
+# Normal releases: publish-git.sh -> publish-npm.yml.
 #
 # Usage: ./scripts/publish/publish-npm.sh
 set -euo pipefail
@@ -20,7 +20,7 @@ usage() {
 	cat <<EOF
 Usage: $(basename "$0")
 
-Publish cyt-tool-compressor-sdk to npm from ${SDK_DIR}.
+Publish cyt-tool-compressor to npm from ${SDK_DIR}.
 
 Manual publish needs native .node bindings (all CI targets for a full release).
 Build one platform with: npm run build:native
@@ -39,7 +39,7 @@ fi
 require_command npm
 version="$(assert_versions_aligned "${ROOT}")"
 
-echo "publishing cyt-tool-compressor-sdk@${version} to npm"
+echo "publishing cyt-tool-compressor@${version} to npm"
 npm whoami
 
 cd "${SDK_DIR}"
@@ -51,11 +51,11 @@ fi
 npm run build:js
 
 shopt -s nullglob
-nodes=(cyt-tool-compressor-sdk.*.node)
+nodes=(cyt-tool-compressor.*.node)
 shopt -u nullglob
 if ((${#nodes[@]} == 0)); then
 	cat <<EOF | shorten_paths >&2
-error: no cyt-tool-compressor-sdk.*.node in ${SDK_DIR}
+error: no cyt-tool-compressor.*.node in ${SDK_DIR}
 run npm run build:native or copy CI artifacts before manual publish.
 EOF
 	exit 1
@@ -64,6 +64,6 @@ fi
 npm publish --access public
 
 cat <<EOF | shorten_paths
-published cyt-tool-compressor-sdk@${version} to npm
-  https://www.npmjs.com/package/cyt-tool-compressor-sdk/v/${version}
+published cyt-tool-compressor@${version} to npm
+  https://www.npmjs.com/package/cyt-tool-compressor/v/${version}
 EOF

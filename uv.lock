@@ -4,8 +4,8 @@ requires-python = ">=3.12, <4.0"
 
 [manifest]
 members = [
+    "cyt-tool-compressor",
     "cyt-tool-compressor-dev",
-    "cyt-tool-compressor-sdk",
 ]
 
 [[package]]
@@ -18,22 +18,7 @@ wheels = [
 ]
 
 [[package]]
-name = "cyt-tool-compressor-dev"
-version = "2.18.5"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "prek" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [{ name = "prek", specifier = "==0.5.12" }]
-
-[[package]]
-name = "cyt-tool-compressor-sdk"
+name = "cyt-tool-compressor"
 version = "2.18.5"
 source = { editable = "sdk/python" }
 
@@ -50,6 +35,21 @@ dev = [
     { name = "maturin", specifier = "==1.16.0" },
     { name = "pytest", specifier = ">=8" },
 ]
+
+[[package]]
+name = "cyt-tool-compressor-dev"
+version = "2.18.5"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "prek" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [{ name = "prek", specifier = "==0.5.12" }]
 
 [[package]]
 name = "iniconfig"

@@ -2,11 +2,11 @@
 
 Packages:
 
-| Registry  | Name                      |
-| --------- | ------------------------- |
-| crates.io | `cyt-tool-compressor`     |
-| PyPI      | `cyt-tool-compressor-sdk` |
-| npm       | `cyt-tool-compressor-sdk` |
+| Registry  | Name                  |
+| --------- | --------------------- |
+| crates.io | `cyt-tool-compressor` |
+| PyPI      | `cyt-tool-compressor` |
+| npm       | `cyt-tool-compressor` |
 
 Use **one semver everywhere**. The repo defaults to **0.1.0**. Do not reuse clear-your-tools versions (for example `2.18.4`) unless you run `sync-version.sh` on purpose.
 
@@ -53,17 +53,17 @@ CI builds Python/npm SDKs only **after** the crate is on crates.io.
 1. Register at [pypi.org](https://pypi.org) if needed.
 
 1. **Create project** (or first upload creates it):
-   [cyt-tool-compressor-sdk](https://pypi.org/project/cyt-tool-compressor-sdk/) should be unused before upload.
+   [cyt-tool-compressor](https://pypi.org/project/cyt-tool-compressor/) should be unused before upload.
 
 1. **Trusted publisher**: [Account → Publishing](https://pypi.org/manage/account/publishing/)
 
-   - PyPI project: `cyt-tool-compressor-sdk`
+   - PyPI project: `cyt-tool-compressor`
    - Owner: `qdrddr`
    - Repository: `qdrddr/cyt-tool-compressor`
-   - Workflow: `publish-pypi-sdk.yml`
-   - Environment: leave blank (workflow uses environment name `pypi-sdk` on the job only)
+   - Workflow: `publish-pypi.yml`
+   - Environment: `pypi` (workflow job environment name)
 
-1. GitHub → **Environments** → `pypi-sdk` (optional approval gate).
+1. GitHub → **Environments** → `pypi` (optional approval gate).
 
 1. First manual upload (one platform wheel + sdist):
 
@@ -104,13 +104,13 @@ OIDC cannot create a **new** package name. First upload is manual.
 
    A full multi-platform npm package needs all five CI `.node` files; use CI for that after bootstrap.
 
-1. **Trusted publisher**: [npm package → Publishing](https://www.npmjs.com/package/cyt-tool-compressor-sdk/access)
+1. **Trusted publisher**: [npm package → Publishing](https://www.npmjs.com/package/cyt-tool-compressor/access)
 
    - Repository: `qdrddr/cyt-tool-compressor`
-   - Workflow filename: `publish-npm-sdk.yml`
-   - Environment: `npm-sdk`
+   - Workflow filename: `publish-npm.yml`
+   - Environment: `npm`
 
-1. GitHub → **Environments** → `npm-sdk`.
+1. GitHub → **Environments** → `npm`.
 
 ## Phase 4 — Automated releases (after Phase 1–3)
 
@@ -127,9 +127,10 @@ Or tag only (versions already synced):
 
 Watch Actions:
 
-1. `1. Publish cyt-tool-compressor to crates.io`
-1. `2. Publish cyt-tool-compressor-sdk to PyPI`
-1. `2. Publish cyt-tool-compressor-sdk to npm`
+1. `1. Publish cyt-tool-compressor to crates.io` (tag `vX.Y.Z`)
+1. `1. Publish C FFI artifacts to GitHub Release` (same tag)
+1. `2. Publish cyt-tool-compressor to PyPI` / `npm` (after crates.io succeeds)
+1. `4. E2E published packages`
 
 ## Troubleshooting
 
@@ -145,7 +146,7 @@ Watch Actions:
 - [ ] Code pushed to `github.com/qdrddr/cyt-tool-compressor`
 - [ ] `cargo publish` / `publish-crates.sh` succeeded once
 - [ ] crates.io trusted publisher + GitHub env `crates`
-- [ ] PyPI trusted publisher + GitHub env `pypi-sdk`
+- [ ] PyPI trusted publisher + GitHub env `pypi`
 - [ ] `npm login` + `publish-npm.sh` once
-- [ ] npm trusted publisher + GitHub env `npm-sdk`
+- [ ] npm trusted publisher + GitHub env `npm`
 - [ ] Tag `v0.1.0` via `publish-git.sh`

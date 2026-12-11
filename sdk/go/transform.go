@@ -7,7 +7,12 @@ package cytcompressor
 
 /*
 #cgo CFLAGS: -I${SRCDIR}/../c/include
-#cgo LDFLAGS: -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lc++ -framework Security -framework SystemConfiguration -framework CoreFoundation
+#cgo linux,amd64 LDFLAGS: -L${SRCDIR}/native/x86_64-unknown-linux-gnu -L${SRCDIR}/../../target/x86_64-unknown-linux-gnu/release -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lstdc++ -lpthread -ldl -lm
+#cgo linux,arm64 LDFLAGS: -L${SRCDIR}/native/aarch64-unknown-linux-gnu -L${SRCDIR}/../../target/aarch64-unknown-linux-gnu/release -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lstdc++ -lpthread -ldl -lm
+#cgo darwin,amd64 LDFLAGS: -L${SRCDIR}/native/x86_64-apple-darwin -L${SRCDIR}/../../target/x86_64-apple-darwin/release -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lc++ -framework Security -framework SystemConfiguration -framework CoreFoundation
+#cgo darwin,arm64 LDFLAGS: -L${SRCDIR}/native/aarch64-apple-darwin -L${SRCDIR}/../../target/aarch64-apple-darwin/release -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lc++ -framework Security -framework SystemConfiguration -framework CoreFoundation
+#cgo windows,amd64 LDFLAGS: -L${SRCDIR}/native/x86_64-pc-windows-msvc -lcyt_tool_compressor
+#cgo windows,arm64 LDFLAGS: -L${SRCDIR}/native/aarch64-pc-windows-msvc -lcyt_tool_compressor
 #include <stdlib.h>
 #include "cyt_tool_compressor.h"
 */

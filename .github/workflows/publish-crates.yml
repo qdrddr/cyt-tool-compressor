@@ -1,5 +1,11 @@
 # Publish cyt-tool-compressor to crates.io on tag vX.Y.Z.
 #
+# On tag push (parallel):
+#   publish-c-ffi.yml       -> GitHub Release C FFI + go/vX.Y.Z
+#   publish-npm.yml         -> after this workflow succeeds (workflow_run)
+#   publish-pypi.yml        -> after this workflow succeeds (workflow_run)
+#   e2e-published-sdk.yml   -> after this workflow succeeds (workflow_run)
+#
 # Trusted publishing: https://crates.io/crates/cyt-tool-compressor/settings/publishing
 #   Repository: qdrddr/cyt-tool-compressor
 #   Workflow: publish-crates.yml
@@ -49,6 +55,9 @@ jobs:
         with:
           ref: refs/tags/v${{ steps.version.outputs.version }}
 
+      - name: Prepare Cargo workspace for CI
+        run: bash scripts/ci/prepare-cargo-workspace.sh
+
       - name: Verify manifest versions
         env:
           V: ${{ steps.version.outputs.version }}
@@ -82,6 +91,8 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.verify.outputs.version }}
 
+      - run: bash scripts/ci/prepare-cargo-workspace.sh
+
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Authenticate with crates.io
@@ -94,10 +105,10 @@ jobs:
         run: cargo publish -p cyt-tool-compressor --allow-dirty
 
       - name: Store release version artifact
-        run: printf '%s' "${VERSION}" > cyt-tc-release-version.txt
+        run: printf '%s' "${VERSION}" > cyt-tool-compressor-release-version.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cyt-tc-release-version
-          path: cyt-tc-release-version.txt
+          name: cyt-tool-compressor-release-version
+          path: cyt-tool-compressor-release-version.txt
           if-no-files-found: error
