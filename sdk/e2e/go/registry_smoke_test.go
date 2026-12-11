@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	cytcompressor "github.com/qdrddr/cyt-tool-compressor/sdk/go"
+	cytcompressor "github.com/qdrddr/cyt-tool-compressor/sdk/go/v2"
 )
 
 func TestTransformSkippedFromStagingModule(t *testing.T) {

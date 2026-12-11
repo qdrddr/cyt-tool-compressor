@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	cytcompressor "github.com/qdrddr/cyt-tool-compressor/sdk/go"
+	cytcompressor "github.com/qdrddr/cyt-tool-compressor/sdk/go/v2"
 )
 
 func repoRoot(t *testing.T) string {
