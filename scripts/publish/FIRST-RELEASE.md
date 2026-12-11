@@ -91,9 +91,10 @@ OIDC cannot create a **new** package name. First upload is manual.
    ```bash
    cd sdk/typescript
    npm install
-   npm run build:native
-   npm run build:js
+   npm run build   # scripts/build-native.sh + tsc (napi-rs v3)
    ```
+
+   If `@napi-rs/lzma` warns about Node engine, use Node **24.12+** or **22.20+** (`nvm install 24`).
 
 1. First publish:
 

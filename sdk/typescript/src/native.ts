@@ -1,33 +1,11 @@
-// Re-export types from the NAPI binding built into this package directory.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const binding = require("../cyt-tool-compressor.sdk.node") as {
-  transform(
-    protocol: string,
-    body: unknown,
-    options?: TransformOptionsJs,
-  ): TransformOutput;
-  version(): string;
-};
+import { createRequire } from "node:module";
 
-export type TransformOptionsJs = {
-  injectMode?: string;
-  bm25ScoreTool?: number;
-  passThroughOnError?: boolean;
-};
+const require = createRequire(import.meta.url);
 
-export type TransformOutput = {
-  body: unknown;
-  report: unknown;
-};
+const native = require("../native.cjs") as typeof import("../native.d.ts");
 
-export function transform(
-  protocol: string,
-  body: unknown,
-  options?: TransformOptionsJs,
-): TransformOutput {
-  return binding.transform(protocol, body, options);
-}
+export type TransformOptionsJs = import("../native.d.ts").TransformOptionsJs;
+export type TransformOutput = import("../native.d.ts").TransformOutput;
 
-export function version(): string {
-  return binding.version();
-}
+export const transform = native.transform;
+export const version = native.version;

@@ -6,14 +6,35 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "native.cjs",
+    "native.d.ts",
+    "cyt-tool-compressor-sdk.*.node",
+    "README.md"
+  ],
   "scripts": {
-    "build:native": "napi build --cargo-cwd ../../cyt-tool-compressor --cargo-name cyt_tool_compressor --features node --release",
+    "build:native": "bash scripts/build-native.sh",
     "build:js": "tsc",
     "build": "npm run build:native && npm run build:js",
-    "test": "node --test dist/test/smoke.test.js"
+    "test": "npm run build && node --test dist/test/smoke.test.js"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.0.0",
+    "@napi-rs/cli": "3.7.4",
+    "@types/node": "^22.10.0",
     "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "napi": {
+    "binaryName": "cyt-tool-compressor-sdk",
+    "targets": [
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc",
+      "aarch64-apple-darwin"
+    ]
   }
 }
