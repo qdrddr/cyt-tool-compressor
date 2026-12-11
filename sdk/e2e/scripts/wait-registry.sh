@@ -54,7 +54,13 @@ crate_has_version() {
 
 npm_has_version() {
 	local ver="$1"
-	npm view "cyt-tool-compressor@${ver}" version 2>/dev/null | grep -qxF "$ver"
+	npm view "cyt-tool-compressor@${ver}" version 2>/dev/null | grep -qxF "$ver" || return 1
+	local tarball
+	tarball="$(npm view "cyt-tool-compressor@${ver}" dist.tarball 2>/dev/null)" || return 1
+	[[ -n "$tarball" ]] || return 1
+	local code
+	code="$(curl -fsSL -o /dev/null -w "%{http_code}" "$tarball" 2>/dev/null || echo "000")"
+	[[ "$code" == "200" ]]
 }
 
 tag_has_version() {
