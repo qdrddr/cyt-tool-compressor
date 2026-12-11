@@ -45,11 +45,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - run: pip install maturin==1.16.0 pytest
-      - run: maturin develop --manifest-path ../../Cargo.toml --features python
+      - name: Build extension and run tests
         working-directory: sdk/python
-      - run: pytest -q
-        working-directory: sdk/python
+        run: |
+          uv sync --group dev
+          uv run maturin develop --manifest-path ../../Cargo.toml --features python
+          uv run pytest -q
