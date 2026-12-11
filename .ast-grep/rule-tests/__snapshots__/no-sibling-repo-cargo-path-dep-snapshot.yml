@@ -1,0 +1,15 @@
+id: no-sibling-repo-cargo-path-dep
+snapshots:
+  ? |
+    chunk-your-tools = { path = "../chunk-your-tools" }
+  : labels:
+      - source: chunk-your-tools = { path = "../chunk-your-tools" }
+        style: primary
+        start: 0
+        end: 51
+  clear-your-tools = { path = "../../clear-your-tools" }:
+    labels:
+      - source: clear-your-tools = { path = "../../clear-your-tools" }
+        style: primary
+        start: 0
+        end: 54

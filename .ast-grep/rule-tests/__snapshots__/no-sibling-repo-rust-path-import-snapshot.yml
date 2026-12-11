@@ -1,0 +1,25 @@
+id: no-sibling-repo-rust-path-import
+snapshots:
+  ? |-
+    #[path = "../../../chunk-your-tools/src/foo.rs"]
+    mod foo;
+  : labels:
+      - source: '"../../../chunk-your-tools/src/foo.rs"'
+        style: primary
+        start: 9
+        end: 47
+      - source: '#[path = "../../../chunk-your-tools/src/foo.rs"]'
+        style: secondary
+        start: 0
+        end: 48
+  ? |
+    include!("../../../clear-your-tools/src/lib.rs");
+  : labels:
+      - source: '"../../../clear-your-tools/src/lib.rs"'
+        style: primary
+        start: 9
+        end: 47
+      - source: include!("../../../clear-your-tools/src/lib.rs")
+        style: secondary
+        start: 0
+        end: 48

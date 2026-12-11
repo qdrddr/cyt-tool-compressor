@@ -1,0 +1,7 @@
+target/
+.venv/
+**/.venv/
+**/node_modules/
+sdk/c/build/
+sdk/typescript/dist/
+*.node

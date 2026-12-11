@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Common: task test | task ci | task prek
+version: "3"
+
+dir: "{{.TASKFILE_DIR}}"
+
+vars:
+  RTK:
+    sh: command -v rtk >/dev/null 2>&1 && echo rtk || true
+
+tasks:
+  fmt:
+    desc: Format Rust sources
+    cmds:
+      - "{{.RTK}} cargo fmt --all"
+
+  clippy:
+    desc: Lint cyt-tool-compressor (all features, warnings denied)
+    cmds:
+      - "{{.RTK}} cargo clippy -p cyt-tool-compressor --all-features -- -D warnings"
+
+  test:
+    desc: Run Rust tests for the core crate
+    cmds:
+      - "{{.RTK}} cargo test -p cyt-tool-compressor"
+
+  build:
+    desc: Build CLI, FFI, and Node native artifacts
+    cmds:
+      - "{{.RTK}} cargo build -p cyt-tool-compressor --features cli,ffi,node"
+
+  python-test:
+    desc: maturin develop + pytest (sdk/python)
+    cmds:
+      - "{{.RTK}} uv run --project sdk/python maturin develop --manifest-path cyt-tool-compressor/Cargo.toml --features python"
+      - "{{.RTK}} uv run --project sdk/python pytest -q"
+
+  go-test:
+    desc: go test after FFI build
+    cmds:
+      - "{{.RTK}} cargo build -p cyt-tool-compressor --features ffi"
+      - task: go-test-run
+
+  go-test-run:
+    dir: "{{.TASKFILE_DIR}}/sdk/go"
+    cmds:
+      - go test ./...
+
+  c-test:
+    desc: CMake C smoke tests
+    cmds:
+      - cmake -B sdk/c/build -S sdk/c
+      - cmake --build sdk/c/build
+      - ctest --test-dir sdk/c/build --output-on-failure
+
+  deny:
+    desc: cargo-deny check (license/advisory policy in deny.toml)
+    cmds:
+      - "{{.RTK}} cargo deny check"
+
+  ast-test:
+    desc: Run ast-grep rule tests (sgconfig.yml)
+    cmds:
+      - "{{.RTK}} ast-grep test -c sgconfig.yml"
+
+  ast-scan:
+    desc: ast-grep scan for security and repo policy rules
+    cmds:
+      - "{{.RTK}} ast-grep scan -c sgconfig.yml"
+
+  sync-dev:
+    desc: Install uv dev tools (prek)
+    cmds:
+      - "{{.RTK}} uv sync --group dev --locked"
+
+  prek:
+    desc: Run pre-commit hooks on all files
+    deps: [sync-dev]
+    cmds:
+      - "{{.RTK}} uv run prek run --all-files"
+
+  ci:
+    desc: Mirror .github/workflows/ci.yml locally
+    cmds:
+      - task: test
+      - task: build
+      - task: c-test
+      - task: go-test
+      - task: python-test
+
+  publish-git:
+    desc: "Release gate: bump version, tag vX.Y.Z, trigger CI publish"
+    cmds:
+      - bash scripts/publish/publish-git.sh {{.CLI_ARGS}}

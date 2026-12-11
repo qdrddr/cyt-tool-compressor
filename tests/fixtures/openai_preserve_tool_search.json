@@ -1,0 +1,34 @@
+{
+  "body": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [{"type": "input_text", "text": "find grep"}]
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "mcp__srv__tool_a",
+        "description": "A",
+        "parameters": {"type": "object", "properties": {}}
+      },
+      {
+        "type": "tool_search",
+        "execution": "client",
+        "description": "full catalog",
+        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}}
+      }
+    ]
+  },
+  "pruned_tools": [
+    {
+      "type": "function",
+      "name": "mcp__srv__tool_a",
+      "description": "A pruned",
+      "parameters": {"type": "object", "properties": {"q": {"type": "string"}}}
+    }
+  ]
+}

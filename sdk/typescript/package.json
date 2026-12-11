@@ -1,0 +1,19 @@
+{
+  "name": "cyt-tool-compressor-sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for cyt-tool-compressor",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build:native": "napi build --cargo-cwd ../../cyt-tool-compressor --cargo-name cyt_tool_compressor --features node --release",
+    "build:js": "tsc",
+    "build": "npm run build:native && npm run build:js",
+    "test": "node --test dist/test/smoke.test.js"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0",
+    "typescript": "^5.7.0"
+  }
+}

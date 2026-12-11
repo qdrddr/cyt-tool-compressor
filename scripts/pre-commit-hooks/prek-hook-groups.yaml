@@ -1,0 +1,56 @@
+# Hook groups for scripts/pre-commit-hooks/prek-loop.sh (cyt-tool-compressor).
+#
+# Usage:
+#   ./scripts/pre-commit-hooks/prek-loop.sh --short --one-run
+#   ./scripts/pre-commit-hooks/prek-loop.sh -g rust
+#   ./scripts/pre-commit-hooks/prek-loop.sh -g uni
+#   ./scripts/pre-commit-hooks/prek-loop.sh --short --one-run --changed-only --fail-fast -g rust-dev
+#
+# Parallel (separate terminals): -g rust and -g uni may run at the same time.
+# Do not run a full loop (no -g) while group loops are active.
+
+groups:
+  rust-sync:
+    - cargo-sort
+
+  rust-lint:
+    - cargo-fmt
+    - cargo-clippy
+
+  rust-test:
+    - cargo-test
+
+  rust-dev:
+    - cargo-sort
+    - cargo-fmt
+    - cargo-clippy
+
+  rust:
+    - cargo-sort
+    - cargo-fmt
+    - cargo-clippy
+    - cargo-test
+
+  uni:
+    - shellcheck
+    - talisman-commit
+    - ast-grep-scan
+    - shfmt
+    - prettier
+    - typos
+    - detect-secrets
+    - gitleaks
+    - trailing-whitespace
+    - end-of-file-fixer
+    - check-yaml
+    - check-json
+    - check-toml
+    - detect-private-key
+    - check-merge-conflict
+    - check-added-large-files
+    - mdformat
+    - committed
+
+  # commit-msg stage; included only when you run hooks explicitly by id.
+  commit-msg:
+    - conventional-pre-commit

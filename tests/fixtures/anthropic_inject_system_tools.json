@@ -1,0 +1,22 @@
+{
+  "body": {
+    "model": "claude-test",
+    "messages": [{"role": "user", "content": "use context7 docs"}],
+    "tools": [
+      {"name": "Read", "description": "Read", "input_schema": {"type": "object"}},
+      {"name": "Write", "description": "Write", "input_schema": {"type": "object"}},
+      {"name": "mcp__ctx7__query-docs", "description": "Docs", "input_schema": {}}
+    ]
+  },
+  "pruned_tools": [
+    {
+      "name": "mcp__ctx7__query-docs",
+      "description": "Docs pruned",
+      "input_schema": {
+        "type": "object",
+        "properties": {"libraryId": {"type": "string"}}
+      }
+    }
+  ],
+  "query": "User_Asks: use context7 docs"
+}

@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p cyt-tool-compressor
+      - run: cargo build -p cyt-tool-compressor --features "cli,ffi"
+
+  c-smoke:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cmake -B sdk/c/build -S sdk/c && cmake --build sdk/c/build && ctest --test-dir sdk/c/build --output-on-failure
+
+  go:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: cargo build -p cyt-tool-compressor --features ffi
+      - run: go test ./...
+        working-directory: sdk/go
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build -p cyt-tool-compressor --features node
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install maturin==1.16.0 pytest
+      - run: maturin develop --manifest-path ../../cyt-tool-compressor/Cargo.toml --features python
+        working-directory: sdk/python
+      - run: pytest -q
+        working-directory: sdk/python

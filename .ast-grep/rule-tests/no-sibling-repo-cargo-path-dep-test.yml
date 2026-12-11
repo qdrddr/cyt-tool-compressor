@@ -1,0 +1,9 @@
+id: no-sibling-repo-cargo-path-dep
+valid:
+  - |
+    cyt-indexer = "2.18"
+invalid:
+  - |
+    chunk-your-tools = { path = "../chunk-your-tools" }
+  - |
+    clear-your-tools = { path = "../../clear-your-tools" }

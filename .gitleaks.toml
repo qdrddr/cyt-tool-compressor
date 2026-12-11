@@ -1,0 +1,12 @@
+title = "cyt-tool-compressor gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known safe paths and fixtures"
+paths = [
+  '''\.env\.example$''',
+  '''^\.secrets\.baseline$''',
+  '''^tests/fixtures/''',
+]

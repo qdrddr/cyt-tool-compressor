@@ -1,0 +1,45 @@
+// Package cytcompressor wraps the cyt-tool-compressor C FFI.
+//
+// Build the Rust static library first:
+//
+//	cargo build -p cyt-tool-compressor --features ffi
+package cytcompressor
+
+/*
+#cgo CFLAGS: -I${SRCDIR}/../c/include
+#cgo LDFLAGS: -L${SRCDIR}/../../target/debug -lcyt_tool_compressor -lc++ -framework Security -framework SystemConfiguration -framework CoreFoundation
+#include <stdlib.h>
+#include "cyt_tool_compressor.h"
+*/
+import "C"
+import (
+	"errors"
+	"fmt"
+	"unsafe"
+)
+
+const ok = 0
+
+// Transform runs tool compression on a JSON request body.
+func Transform(protocol string, requestJSON string, optionsJSON string) (bodyJSON string, reportJSON string, err error) {
+	cProtocol := C.CString(protocol)
+	defer C.free(unsafe.Pointer(cProtocol))
+	cRequest := C.CString(requestJSON)
+	defer C.free(unsafe.Pointer(cRequest))
+	var cOptions *C.char
+	if optionsJSON != "" {
+		cOptions = C.CString(optionsJSON)
+		defer C.free(unsafe.Pointer(cOptions))
+	}
+	var outBody, outReport *C.char
+	code := C.cyt_tc_transform(cProtocol, cRequest, cOptions, &outBody, &outReport)
+	if code != ok {
+		if msg := C.cyt_tc_get_last_error(); msg != nil {
+			return "", "", errors.New(C.GoString(msg))
+		}
+		return "", "", fmt.Errorf("cyt_tc_transform failed: %d", int(code))
+	}
+	defer C.cyt_tc_free_string(outBody)
+	defer C.cyt_tc_free_string(outReport)
+	return C.GoString(outBody), C.GoString(outReport), nil
+}

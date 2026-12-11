@@ -1,0 +1,214 @@
+# Publish cyt-tool-compressor-sdk to npm after crates.io publish succeeds.
+
+name: 2. Publish cyt-tool-compressor-sdk to npm
+
+on:
+  workflow_run:
+    workflows: ["1. Publish cyt-tool-compressor to crates.io"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semver X.Y.Z (optional; uses parent artifact when empty)
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  resolve-version:
+    name: Resolve release version
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.parse.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version
+        id: parse
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: bash scripts/publish/ci-resolve-version.sh
+
+  wait-for-crate:
+    name: Wait for cyt-tool-compressor on crates.io
+    needs: resolve-version
+    if: needs.resolve-version.outputs.version != ''
+    runs-on: ubuntu-latest
+    env:
+      CYT_TC_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/publish/wait-crates-io.sh
+
+  build-native:
+    name: Build native (${{ matrix.target }})
+    needs: [resolve-version, wait-for-crate]
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.resolve-version.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install SDK dependencies
+        working-directory: sdk/typescript
+        run: npm install
+
+      - name: Set package version
+        working-directory: sdk/typescript
+        run: npm version "${VERSION}" --no-git-tag-version --allow-same-version
+
+      - name: Build native binding
+        working-directory: sdk/typescript
+        run: |
+          npx napi build --platform --release \
+            --cargo-cwd ../../cyt-tool-compressor \
+            --cargo-name cyt_tool_compressor \
+            --features node \
+            --target "${TARGET}"
+
+      - name: Stage native binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(sdk/typescript/cyt-tool-compressor-sdk.*.node)
+          if [[ ${#files[@]} -ne 1 ]]; then
+            echo "::error::expected one .node, got ${#files[@]}: ${files[*]}"
+            ls -la sdk/typescript/
+            exit 1
+          fi
+          mkdir -p "artifacts/bindings-${TARGET}"
+          cp "${files[@]}" "artifacts/bindings-${TARGET}/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.target }}
+          path: artifacts/bindings-${{ matrix.target }}/
+          if-no-files-found: error
+
+  package:
+    name: Pack SDK for npm
+    needs: [build-native, resolve-version]
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - working-directory: sdk/typescript
+        run: npm install
+
+      - name: Set package version
+        working-directory: sdk/typescript
+        run: npm version "${VERSION}" --no-git-tag-version --allow-same-version
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bindings-*
+          merge-multiple: true
+          path: sdk/typescript/artifacts
+
+      - name: Stage platform binaries
+        working-directory: sdk/typescript
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            mv -f "$file" .
+          done < <(find artifacts -name '*.node' -print0)
+          rm -rf artifacts
+          mapfile -t nodes < <(find . -maxdepth 1 -name 'cyt-tool-compressor-sdk.*.node' -print | sort)
+          expected=5
+          if [[ ${#nodes[@]} -ne ${expected} ]]; then
+            echo "::error::expected ${expected} .node files, found ${#nodes[@]}"
+            printf '%s\n' "${nodes[@]}"
+            exit 1
+          fi
+
+      - working-directory: sdk/typescript
+        run: npm run build:js
+
+      - name: Pack tarball
+        shell: bash
+        run: |
+          mkdir -p npm-package
+          npm pack --pack-destination npm-package --prefix sdk/typescript
+          ls -la npm-package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: npm-package/*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Upload SDK to npm
+    needs: [package, resolve-version]
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: npm-sdk
+      url: https://www.npmjs.com/package/cyt-tool-compressor-sdk
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://registry.npmjs.org
+
+      - run: npm install -g npm@12.2.3
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: npm-package
+
+      - name: Publish to npm
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tarballs=(npm-package/*.tgz)
+          [[ ${#tarballs[@]} -eq 1 ]] || { echo "::error::expected one tarball"; exit 1; }
+          npm publish "./${tarballs[0]}" --access public

@@ -1,0 +1,12 @@
+id: no-sibling-repo-cargo-path-dep
+language: html
+severity: error
+message: >-
+  Do not use path dependencies on sibling CYT monorepo trees in this standalone
+  repo. Pin published crates from crates.io (for example cyt-indexer = "2.18").
+files:
+  - Cargo.toml
+  - cyt-tool-compressor/Cargo.toml
+rule:
+  kind: text
+  regex: (chunk-your-tools|chunk-your-skills|clear-your-tools)\s*=\s*\{\s*path

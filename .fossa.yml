@@ -1,0 +1,19 @@
+# FOSSA cloud scanner: Rust crate + Go/TS SDK production deps.
+version: 3
+
+paths:
+  exclude:
+    - target/**
+    - sdk/c/build/**
+    - sdk/python/.venv/**
+    - sdk/typescript/node_modules/**
+    - sdk/typescript/dist/**
+
+targets:
+  only:
+    - type: cargo
+      path: .
+    - type: gomod
+      path: sdk/go
+    - type: npm
+      path: sdk/typescript

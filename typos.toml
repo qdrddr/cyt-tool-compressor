@@ -1,0 +1,9 @@
+[files]
+extend-exclude = [
+  "tests/fixtures/",
+  "sdk/typescript/dist/",
+]
+
+[default.extend-words]
+certifi = "certifi"
+implementors = "implementors"

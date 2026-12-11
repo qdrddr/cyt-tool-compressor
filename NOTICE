@@ -1,0 +1,6 @@
+cyt-tool-compressor
+Copyright 2026 Damien Berezenko
+
+This product includes software developed as part of the Clear Your Tools (CYT)
+ecosystem. Tool-schema decomposition and BM25 pruning are provided by the
+cyt-indexer crate (Apache-2.0).

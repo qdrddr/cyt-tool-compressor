@@ -1,0 +1,21 @@
+id: no-sibling-repo-rust-path-import
+language: rust
+severity: error
+message: >-
+  Do not include! or #[path] source from sibling monorepo directories. Depend
+  on published crates from crates.io instead.
+files:
+  - cyt-tool-compressor/**
+  - tests/rust/**
+rule:
+  any:
+    - kind: string_literal
+      regex: (chunk-your-tools|chunk-your-skills|clear-your-tools)
+      inside:
+        pattern: include!($$$)
+        stopBy: end
+    - kind: string_literal
+      regex: (chunk-your-tools|chunk-your-skills|clear-your-tools)
+      inside:
+        pattern: "#[path = $$$]"
+        stopBy: end

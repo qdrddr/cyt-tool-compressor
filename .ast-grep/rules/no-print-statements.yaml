@@ -1,0 +1,27 @@
+# python-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/python_rule.json
+id: no-print-statements
+message: Use logging instead of print() for library code
+severity: warning
+language: Python
+files:
+  - sdk/python/src/**
+ignores:
+  - "**/tests/**"
+  - "**/test_*.py"
+rule:
+  all:
+    - pattern: print($$$ARGS)
+    - not:
+        has:
+          kind: keyword_argument
+          all:
+            - has:
+                field: name
+                regex: ^file$
+            - has:
+                field: value
+                regex: stderr
+          stopBy: end
+note: |
+  The Python SDK is a thin maturin wrapper. Use the standard library logging
+  module instead of print() in `sdk/python/src/`. Tests may use print().

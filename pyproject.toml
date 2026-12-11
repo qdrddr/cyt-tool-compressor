@@ -1,0 +1,28 @@
+[project]
+name = "cyt-tool-compressor-dev"
+version = "0.1.0"
+description = "Dev dependencies for cyt-tool-compressor repository hooks"
+requires-python = ">=3.12,<4.0"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Damien Berezenko" }]
+
+[project.urls]
+Homepage = "https://github.com/qdrddr/cyt-tool-compressor"
+Repository = "https://github.com/qdrddr/cyt-tool-compressor"
+Issues = "https://github.com/qdrddr/cyt-tool-compressor/issues"
+
+[dependency-groups]
+dev = [
+    "prek==0.5.12",
+]
+
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["sdk/python"]

@@ -1,0 +1,103 @@
+# Publish cyt-tool-compressor to crates.io on tag vX.Y.Z.
+#
+# Trusted publishing: https://crates.io/crates/cyt-tool-compressor/settings/publishing
+#   Repository: qdrddr/cyt-tool-compressor
+#   Workflow: publish-crates.yml
+#   Environment: crates
+
+name: 1. Publish cyt-tool-compressor to crates.io
+
+on:
+  push:
+    tags:
+      - "v[0-9]*.[0-9]*.[0-9]*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version X.Y.Z (tag vX.Y.Z must exist)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify release vX.Y.Z
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Resolve and validate release version
+        id: version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="v${INPUT_VERSION}"
+          else
+            TAG="${REF_NAME}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag must be vX.Y.Z, got: ${TAG}"
+            exit 1
+          fi
+          echo "version=${TAG#v}" >>"${GITHUB_OUTPUT}"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ steps.version.outputs.version }}
+
+      - name: Verify manifest versions
+        env:
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          fail=0
+          grep -qxF "version = \"${V}\"" cyt-tool-compressor/Cargo.toml ||
+            { echo "::error::cyt-tool-compressor/Cargo.toml version != ${V}"; fail=1; }
+          grep -qxF "version = \"${V}\"" sdk/python/pyproject.toml ||
+            { echo "::error::sdk/python/pyproject.toml version != ${V}"; fail=1; }
+          grep -qF "\"version\": \"${V}\"," sdk/typescript/package.json ||
+            { echo "::error::sdk/typescript/package.json version != ${V}"; fail=1; }
+          exit "$fail"
+
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p cyt-tool-compressor
+
+  publish-crate:
+    name: Upload cyt-tool-compressor to crates.io
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: crates
+      url: https://crates.io/crates/cyt-tool-compressor
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ needs.verify.outputs.version }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish -p cyt-tool-compressor --allow-dirty
+
+      - name: Store release version artifact
+        run: printf '%s' "${VERSION}" > cyt-tc-release-version.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyt-tc-release-version
+          path: cyt-tc-release-version.txt
+          if-no-files-found: error

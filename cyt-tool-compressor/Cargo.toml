@@ -1,0 +1,70 @@
+[package]
+name = "cyt-tool-compressor"
+version = "0.1.0"
+edition = "2024"
+authors = ["Damien Berezenko"]
+description = "Standalone SDK to compress MCP tool payloads on LLM API requests"
+readme = "../README.md"
+license = "Apache-2.0"
+repository = "https://github.com/qdrddr/cyt-tool-compressor"
+keywords = ["llm", "mcp", "tools", "proxy", "compression"]
+categories = ["api-bindings", "development-tools"]
+
+[package.metadata.maturin]
+module-name = "cyt_tool_compressor"
+
+[lib]
+name = "cyt_tool_compressor"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+ffi = []
+python = ["pyo3", "pythonize"]
+node = ["napi", "napi-derive"]
+testing = []
+
+[dependencies]
+cyt-indexer = "2.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"], optional = true }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py312"], optional = true }
+pythonize = { version = "0.30", optional = true }
+napi = { version = "3", features = ["napi4", "serde-json"], optional = true }
+napi-derive = { version = "3", optional = true, features = ["type-def"] }
+
+[build-dependencies]
+napi-build = "2"
+cbindgen = "0.29"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[test]]
+name = "fixture_golden"
+path = "../tests/rust/fixture_golden.rs"
+
+[[test]]
+name = "query_unit"
+path = "../tests/rust/query_unit.rs"
+
+[[bin]]
+name = "cyt-tool-compressor"
+path = "src/bin/cyt-tool-compressor.rs"
+required-features = ["cli"]
+
+[[test]]
+name = "adapter_anthropic"
+path = "../tests/rust/adapter_anthropic.rs"
+
+[[test]]
+name = "adapter_openai"
+path = "../tests/rust/adapter_openai.rs"
+
+[[test]]
+name = "engine_e2e"
+path = "../tests/rust/engine_e2e.rs"

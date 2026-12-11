@@ -1,0 +1,10 @@
+id: no-sibling-repo-rust-path-import
+valid:
+  - |
+    use cyt_indexer::pipeline::run;
+invalid:
+  - |
+    include!("../../../clear-your-tools/src/lib.rs");
+  - |
+    #[path = "../../../chunk-your-tools/src/foo.rs"]
+    mod foo;
