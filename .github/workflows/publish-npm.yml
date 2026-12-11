@@ -136,6 +136,9 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     env:
       VERSION: ${{ needs.resolve-version.outputs.version }}
     steps:
@@ -181,11 +184,12 @@ jobs:
         run: npm run build:js
 
       - name: Pack tarball
-        shell: bash
+        working-directory: sdk/typescript
         run: |
-          mkdir -p npm-package
-          npm pack --pack-destination npm-package --prefix sdk/typescript
-          ls -la npm-package
+          set -euo pipefail
+          mkdir -p ../../npm-package
+          npm pack --pack-destination ../../npm-package
+          ls -la ../../npm-package
 
       - uses: actions/upload-artifact@v4
         with:
@@ -200,6 +204,9 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     environment:
       name: npm
       url: https://www.npmjs.com/package/cyt-tool-compressor
