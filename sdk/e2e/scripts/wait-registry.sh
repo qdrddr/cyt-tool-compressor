@@ -16,7 +16,6 @@ SLEEP_SECS="${WAIT_REGISTRY_SLEEP_SECS:-30}"
 pypi_has_version() {
 	local package="$1"
 	local ver="$2"
-	# Query the PyPI JSON API (no venv; safe before `uv sync` in E2E jobs).
 	PYPI_PACKAGE="$package" PYPI_VERSION="$ver" python3 -c "
 import json, os, urllib.request
 pkg = os.environ['PYPI_PACKAGE']
@@ -27,6 +26,21 @@ releases = data.get('releases', {})
 if ver not in releases or not releases[ver]:
     raise SystemExit(1)
 "
+	# E2E calls this before `uv sync`; prove uv can resolve the version (index propagation).
+	if ! command -v uv >/dev/null 2>&1; then
+		return 0
+	fi
+	local dir
+	dir="$(mktemp -d)"
+	if ! uv venv "${dir}/.venv" --python 3.12 -q 2>/dev/null; then
+		rm -rf "$dir"
+		return 1
+	fi
+	if ! UV_PROJECT_ENVIRONMENT="${dir}/.venv" uv pip install "${package}==${ver}" --dry-run -q >/dev/null 2>&1; then
+		rm -rf "$dir"
+		return 1
+	fi
+	rm -rf "$dir"
 }
 
 crate_has_version() {
