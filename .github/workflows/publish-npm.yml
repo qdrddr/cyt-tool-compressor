@@ -72,7 +72,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -137,7 +137,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -206,11 +206,20 @@ jobs:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+
+      # npm 11+ warns on always-auth; older setup-node versions wrote it into the temp .npmrc.
+      - name: Remove deprecated always-auth from npmrc
+        run: |
+          set -euo pipefail
+          npmrc="${NPM_CONFIG_USERCONFIG:?}"
+          [[ -f "$npmrc" ]] || exit 0
+          grep -v '^always-auth=' "$npmrc" >"${npmrc}.tmp"
+          mv "${npmrc}.tmp" "$npmrc"
 
       - name: Verify npm OIDC auth
         run: |
