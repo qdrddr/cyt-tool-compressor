@@ -16,3 +16,4 @@ sdk/typescript/dist/
 
 .cursor/
 .agents/
+__pycache__/
