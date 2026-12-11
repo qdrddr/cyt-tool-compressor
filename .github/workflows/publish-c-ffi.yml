@@ -133,7 +133,7 @@ jobs:
           multiplexing = false
           EOF
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: |
             . -> target
@@ -159,7 +159,7 @@ jobs:
         shell: bash
         run: bash scripts/ci/verify-mach-o-linkedit.sh "artifacts/cyt-tool-compressor-ffi-${{ matrix.target }}/libcyt_tool_compressor.dylib"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cyt-tool-compressor-ffi-${{ matrix.target }}
           path: artifacts/cyt-tool-compressor-ffi-${{ matrix.target }}.tar.gz
@@ -167,7 +167,7 @@ jobs:
 
       - name: Upload header (once)
         if: matrix.target == 'x86_64-unknown-linux-gnu'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cyt-tool-compressor-header
           path: sdk/c/include/cyt_tool_compressor.h
@@ -180,13 +180,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: cyt-tool-compressor-ffi-*
           merge-multiple: true
           path: release-assets
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cyt-tool-compressor-header
           path: release-assets

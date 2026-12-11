@@ -72,7 +72,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
 
@@ -117,7 +117,7 @@ jobs:
           mkdir -p "artifacts/bindings-${TARGET}"
           cp "${files[@]}" "artifacts/bindings-${TARGET}/"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bindings-${{ matrix.target }}
           path: artifacts/bindings-${{ matrix.target }}/
@@ -137,7 +137,7 @@ jobs:
         with:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
 
@@ -148,7 +148,7 @@ jobs:
         working-directory: sdk/typescript
         run: npm version "${VERSION}" --no-git-tag-version --allow-same-version
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: bindings-*
           merge-multiple: true
@@ -182,7 +182,7 @@ jobs:
           npm pack --pack-destination ../../npm-package
           ls -la ../../npm-package
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-package
           path: npm-package/*.tgz
@@ -206,7 +206,7 @@ jobs:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
@@ -222,7 +222,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-package
           path: npm-package
