@@ -1,8 +1,8 @@
 # E2E tests against published packages (crates.io, PyPI, npm, GitHub Release C FFI).
 #
-# Crates publish (workflow_run) starts Rust/Python/npm E2E in parallel.
-# C and Go E2E need GitHub Release C FFI assets from publish-c-ffi.yml (tag push).
-# gate-c-ffi-release waits for that workflow to finish; if it fails, C/Go E2E are skipped.
+# Triggered when publish-crates.yml completes. Each E2E job waits on a gate that requires
+# the matching upstream publish workflow for this version to succeed; failed upstream
+# skips the corresponding E2E (no long registry waits).
 name: 4. E2E published packages
 
 on:
@@ -34,6 +34,48 @@ jobs:
           PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: sdk/e2e/scripts/resolve-version-from-parent.sh
 
+  gate-crates-publish:
+    name: Wait for crates.io publish (publish-crates.yml)
+    needs: resolve-version
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CYT_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require successful crates publish workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-crates.yml
+
+  gate-pypi-publish:
+    name: Wait for PyPI publish (publish-pypi.yml)
+    needs: resolve-version
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CYT_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require successful PyPI publish workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-pypi.yml
+
+  gate-npm-publish:
+    name: Wait for npm publish (publish-npm.yml)
+    needs: resolve-version
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CYT_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require successful npm publish workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-npm.yml
+
   gate-c-ffi-release:
     name: Wait for C FFI publish (publish-c-ffi.yml)
     needs: resolve-version
@@ -50,7 +92,7 @@ jobs:
 
   e2e-rust:
     name: 1. E2E cyt-tool-compressor (crates.io)
-    needs: resolve-version
+    needs: [resolve-version, gate-crates-publish]
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -60,14 +102,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sdk/e2e/scripts/render-manifests.sh
       - name: Wait for crates.io
-        continue-on-error: true
         run: sdk/e2e/scripts/wait-registry.sh crate
       - working-directory: sdk/e2e/rust
         run: cargo test
 
   e2e-python-sdk:
     name: 2. E2E cyt-tool-compressor (PyPI)
-    needs: resolve-version
+    needs: [resolve-version, gate-pypi-publish]
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -80,7 +121,6 @@ jobs:
           enable-cache: false
       - run: sdk/e2e/scripts/render-manifests.sh
       - name: Wait for PyPI
-        continue-on-error: true
         run: sdk/e2e/scripts/wait-registry.sh pypi
       - working-directory: sdk/e2e/python
         run: |
@@ -89,7 +129,7 @@ jobs:
 
   e2e-typescript:
     name: 2. E2E cyt-tool-compressor (npm)
-    needs: resolve-version
+    needs: [resolve-version, gate-npm-publish]
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -100,10 +140,6 @@ jobs:
         with:
           node-version: "22"
       - run: sdk/e2e/scripts/render-manifests.sh
-      - name: Wait for npm publish workflow
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-npm.yml
       - run: sdk/e2e/scripts/wait-registry.sh npm
       - working-directory: sdk/e2e/typescript
         run: |

@@ -4,7 +4,7 @@
 #   publish-c-ffi.yml       -> GitHub Release C FFI + sdk/go/vX.Y.Z
 #   publish-npm.yml         -> after this workflow succeeds (workflow_run)
 #   publish-pypi.yml        -> after this workflow succeeds (workflow_run)
-#   e2e-published-sdk.yml   -> after this workflow succeeds (workflow_run)
+#   e2e-published-sdk.yml   -> after this workflow succeeds (C/Go E2E gate on publish-c-ffi.yml)
 #
 # Trusted publishing: https://crates.io/crates/cyt-tool-compressor/settings/publishing
 #   Repository: qdrddr/cyt-tool-compressor
