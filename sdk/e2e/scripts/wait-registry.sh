@@ -16,10 +16,7 @@ SLEEP_SECS="${WAIT_REGISTRY_SLEEP_SECS:-30}"
 pypi_has_version() {
 	local package="$1"
 	local ver="$2"
-	if command -v uv >/dev/null 2>&1; then
-		uv pip install "${package}==${ver}" --dry-run -q >/dev/null 2>&1
-		return
-	fi
+	# Query the PyPI JSON API (no venv; safe before `uv sync` in E2E jobs).
 	PYPI_PACKAGE="$package" PYPI_VERSION="$ver" python3 -c "
 import json, os, urllib.request
 pkg = os.environ['PYPI_PACKAGE']
