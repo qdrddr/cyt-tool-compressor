@@ -120,6 +120,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          release_ref="v${VERSION}"
-          gh workflow run publish-npm.yml --ref "${release_ref}" -f "version=${VERSION}"
-          gh workflow run publish-pypi.yml --ref "${release_ref}" -f "version=${VERSION}"
+          # Use main workflow definitions; jobs still checkout refs/tags/vX.Y.Z.
+          gh workflow run publish-npm.yml --ref main -f "version=${VERSION}"
+          gh workflow run publish-pypi.yml --ref main -f "version=${VERSION}"
