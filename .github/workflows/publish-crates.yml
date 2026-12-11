@@ -120,5 +120,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh workflow run publish-npm.yml -f "version=${VERSION}"
-          gh workflow run publish-pypi.yml -f "version=${VERSION}"
+          release_ref="v${VERSION}"
+          gh workflow run publish-npm.yml --ref "${release_ref}" -f "version=${VERSION}"
+          gh workflow run publish-pypi.yml --ref "${release_ref}" -f "version=${VERSION}"

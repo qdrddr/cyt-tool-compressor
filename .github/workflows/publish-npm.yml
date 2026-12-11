@@ -201,13 +201,26 @@ jobs:
     permissions:
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
+          fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - run: npm install -g npm@12.2.3
+      - name: Verify npm OIDC auth
+        run: |
+          set -euo pipefail
+          npm --version
+          node --version
+          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+            echo "::error::NODE_AUTH_TOKEN is empty; id-token / setup-node misconfigured"
+            exit 1
+          fi
 
       - uses: actions/download-artifact@v4
         with:

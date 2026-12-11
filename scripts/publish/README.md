@@ -25,6 +25,10 @@ CI order:
 
 - **crates.io** trusted publisher → workflow `publish-crates.yml`, environment `crates`
 - **PyPI** trusted publisher → project `cyt-tool-compressor`, workflow `publish-pypi.yml`, environment `pypi`
-- **npm** trusted publisher → package `cyt-tool-compressor`, workflow `publish-npm.yml`, environment `npm`
+- **npm** trusted publisher → package `cyt-tool-compressor`, workflow filename **`publish-npm.yml`** (not the display title), environment **`npm`**, allowed action **`npm publish`** (not stage-only)
 
 First publish on each registry may require a manual run of `publish-crates.sh`, `publish-pypi.sh`, or `publish-npm.sh` with credentials.
+
+npm CI publishes run as `workflow_dispatch` on ref **`vX.Y.Z`** (dispatched from `publish-crates.yml`). `package.json` must include `repository.url` for `github.com/qdrddr/cyt-tool-compressor`.
+
+If `npm publish` fails with **E404** after provenance succeeds, the registry rejected OIDC: re-check trusted publisher workflow filename, environment name, and **Allowed actions** on [npm package access](https://www.npmjs.com/package/cyt-tool-compressor/access).
