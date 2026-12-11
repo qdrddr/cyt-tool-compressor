@@ -16,32 +16,32 @@ SLEEP_SECS="${WAIT_REGISTRY_SLEEP_SECS:-30}"
 pypi_has_version() {
 	local package="$1"
 	local ver="$2"
+	# PyPI JSON plus a fetchable manylinux x86_64 wheel (ubuntu-latest E2E runners).
 	PYPI_PACKAGE="$package" PYPI_VERSION="$ver" python3 -c "
 import json, os, urllib.request
+
 pkg = os.environ['PYPI_PACKAGE']
 ver = os.environ['PYPI_VERSION']
 with urllib.request.urlopen(f'https://pypi.org/pypi/{pkg}/json', timeout=30) as resp:
     data = json.load(resp)
-releases = data.get('releases', {})
-if ver not in releases or not releases[ver]:
+files = data.get('releases', {}).get(ver) or []
+if not files:
     raise SystemExit(1)
+wheel = next(
+    (
+        f
+        for f in files
+        if 'manylinux' in f.get('filename', '')
+        and 'x86_64' in f.get('filename', '')
+    ),
+    None,
+)
+if wheel is None:
+    raise SystemExit(1)
+with urllib.request.urlopen(wheel['url'], timeout=60) as resp:
+    if resp.status != 200:
+        raise SystemExit(1)
 "
-	# E2E calls this before `uv sync`; prove uv can resolve the version (index propagation).
-	if ! command -v uv >/dev/null 2>&1; then
-		return 0
-	fi
-	local dir
-	dir="$(mktemp -d)"
-	# Use UV_PYTHON from astral-sh/setup-uv in CI when set.
-	if ! uv venv "${dir}/.venv" -q 2>/dev/null; then
-		rm -rf "$dir"
-		return 1
-	fi
-	if ! UV_PROJECT_ENVIRONMENT="${dir}/.venv" uv pip install "${package}==${ver}" --dry-run -q >/dev/null 2>&1; then
-		rm -rf "$dir"
-		return 1
-	fi
-	rm -rf "$dir"
 }
 
 crate_has_version() {
