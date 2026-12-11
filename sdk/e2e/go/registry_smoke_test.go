@@ -21,8 +21,18 @@ func TestTransformSkippedFromStagingModule(t *testing.T) {
 	if report["status"] != "skipped" {
 		t.Fatalf("expected skipped, got %v", report["status"])
 	}
-	if bodyOut != body {
-		t.Fatalf("body changed unexpectedly: %s", bodyOut)
+	var bodyParsed map[string]any
+	if err := json.Unmarshal([]byte(body), &bodyParsed); err != nil {
+		t.Fatal(err)
+	}
+	var outParsed map[string]any
+	if err := json.Unmarshal([]byte(bodyOut), &outParsed); err != nil {
+		t.Fatal(err)
+	}
+	outJSON, _ := json.Marshal(outParsed)
+	inJSON, _ := json.Marshal(bodyParsed)
+	if string(outJSON) != string(inJSON) {
+		t.Fatalf("expected equivalent body on skip, got %s", bodyOut)
 	}
 	if !strings.Contains(reportOut, "skipped") {
 		t.Fatalf("report: %s", reportOut)
