@@ -1,6 +1,6 @@
 [project]
 name = "cyt-tool-compressor"
-version = "2.18.13"
+version = "2.18.14"
 description = "Python SDK for cyt-tool-compressor — LLM tool payload compression"
 requires-python = ">=3.12,<4.0"
 readme = "README.md"
