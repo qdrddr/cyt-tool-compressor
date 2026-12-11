@@ -1,6 +1,6 @@
 [package]
 name = "cyt-tool-compressor"
-version = "2.18.16"
+version = "2.18.17"
 edition = "2024"
 authors = ["Damien Berezenko"]
 description = "Standalone SDK to compress MCP tool payloads on LLM API requests"
