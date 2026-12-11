@@ -1,4 +1,8 @@
 # E2E tests against published packages (crates.io, PyPI, npm, GitHub Release C FFI).
+#
+# Crates publish (workflow_run) starts Rust/Python/npm E2E in parallel.
+# C and Go E2E need GitHub Release C FFI assets from publish-c-ffi.yml (tag push).
+# gate-c-ffi-release waits for that workflow to finish; if it fails, C/Go E2E are skipped.
 name: 4. E2E published packages
 
 on:
@@ -29,6 +33,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PARENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: sdk/e2e/scripts/resolve-version-from-parent.sh
+
+  gate-c-ffi-release:
+    name: Wait for C FFI publish (publish-c-ffi.yml)
+    needs: resolve-version
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CYT_RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require successful C FFI GitHub Release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash sdk/e2e/scripts/wait-sibling-workflow.sh publish-c-ffi.yml
 
   e2e-rust:
     name: 1. E2E cyt-tool-compressor (crates.io)
@@ -94,7 +112,7 @@ jobs:
 
   e2e-go:
     name: 3. E2E Go SDK (GitHub tag + release assets)
-    needs: resolve-version
+    needs: [resolve-version, gate-c-ffi-release]
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -105,8 +123,7 @@ jobs:
         with:
           go-version: "1.22"
       - run: sdk/e2e/scripts/render-manifests.sh
-      - name: Wait for tags and C FFI release
-        continue-on-error: true
+      - name: Wait for tags and C FFI release assets
         run: |
           sdk/e2e/scripts/wait-registry.sh tag
           sdk/e2e/scripts/wait-registry.sh release-assets
@@ -117,7 +134,7 @@ jobs:
 
   e2e-c:
     name: 3. E2E C SDK (GitHub Release assets)
-    needs: resolve-version
+    needs: [resolve-version, gate-c-ffi-release]
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
@@ -126,11 +143,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable
       - run: sdk/e2e/scripts/render-manifests.sh
-      - name: Wait for tags and C FFI release
-        continue-on-error: true
-        run: |
-          sdk/e2e/scripts/wait-registry.sh tag
-          sdk/e2e/scripts/wait-registry.sh release-assets
+      - name: Wait for C FFI release assets
+        run: sdk/e2e/scripts/wait-registry.sh release-assets
       - name: Test published C SDK
         env:
           GH_TOKEN: ${{ github.token }}
