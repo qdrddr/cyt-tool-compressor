@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(cyt-tool-compressor VERSION 2.18.6 LANGUAGES C)
+project(cyt-tool-compressor VERSION 2.18.7 LANGUAGES C)
 
 set(CYT_TC_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 set(CYT_TC_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
