@@ -19,7 +19,7 @@ wheels = [
 
 [[package]]
 name = "cyt-tool-compressor-dev"
-version = "2.18.4"
+version = "2.18.5"
 source = { virtual = "." }
 
 [package.dev-dependencies]
@@ -34,7 +34,7 @@ dev = [{ name = "prek", specifier = "==0.5.12" }]
 
 [[package]]
 name = "cyt-tool-compressor-sdk"
-version = "2.18.4"
+version = "2.18.5"
 source = { editable = "sdk/python" }
 
 [package.dev-dependencies]

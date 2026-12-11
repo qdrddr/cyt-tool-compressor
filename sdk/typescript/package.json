@@ -1,6 +1,6 @@
 {
   "name": "cyt-tool-compressor-sdk",
-  "version": "2.18.4",
+  "version": "2.18.5",
   "description": "TypeScript SDK for cyt-tool-compressor",
   "license": "Apache-2.0",
   "type": "module",
