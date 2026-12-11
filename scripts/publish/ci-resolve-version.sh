@@ -18,6 +18,11 @@ elif [[ -n "${PARENT_RUN_ID}" ]]; then
 		}
 	}
 	require_gh
+	export GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+	if [[ -z "${GH_TOKEN}" ]]; then
+		echo "error: set GH_TOKEN (in Actions: GH_TOKEN=\${{ github.token }})" >&2
+		exit 1
+	fi
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "${tmp}"' EXIT
 	gh run download "${PARENT_RUN_ID}" -n "${ARTIFACT_NAME}" -D "${tmp}"

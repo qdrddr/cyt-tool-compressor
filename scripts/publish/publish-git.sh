@@ -25,7 +25,7 @@ Pre-publish gate (default): task ci (cargo + SDK smoke tests).
 
 Tag push triggers GitHub Actions (see .github/workflows/):
   publish-crates.yml   -> crates.io (cyt-tool-compressor)
-  publish-c-ffi.yml    -> GitHub Release C FFI assets + go/vX.Y.Z tag
+  publish-c-ffi.yml    -> GitHub Release C FFI assets + sdk/go/vX.Y.Z tag
   publish-pypi.yml     -> PyPI (cyt-tool-compressor)
   publish-npm.yml      -> npm (cyt-tool-compressor)
   e2e-published-sdk.yml -> after crates publish (registry + Go/C release tests)

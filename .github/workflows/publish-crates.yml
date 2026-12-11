@@ -1,7 +1,7 @@
 # Publish cyt-tool-compressor to crates.io on tag vX.Y.Z.
 #
 # On tag push (parallel):
-#   publish-c-ffi.yml       -> GitHub Release C FFI + go/vX.Y.Z
+#   publish-c-ffi.yml       -> GitHub Release C FFI + sdk/go/vX.Y.Z
 #   publish-npm.yml         -> after this workflow succeeds (workflow_run)
 #   publish-pypi.yml        -> after this workflow succeeds (workflow_run)
 #   e2e-published-sdk.yml   -> after this workflow succeeds (workflow_run)
@@ -51,7 +51,7 @@ jobs:
           fi
           echo "version=${TAG#v}" >>"${GITHUB_OUTPUT}"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/v${{ steps.version.outputs.version }}
 
@@ -87,7 +87,7 @@ jobs:
     env:
       VERSION: ${{ needs.verify.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/v${{ needs.verify.outputs.version }}
 

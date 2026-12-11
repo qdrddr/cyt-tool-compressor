@@ -55,7 +55,7 @@ tag_has_version() {
 
 go_module_tag_has_version() {
 	local ver="$1"
-	local tag="go/v${ver}"
+	local tag="sdk/go/v${ver}"
 	local repo="${CYT_E2E_GIT_REPO:-https://github.com/qdrddr/cyt-tool-compressor.git}"
 	git ls-remote --tags "$repo" "refs/tags/${tag}" | grep -q .
 }
@@ -113,7 +113,7 @@ npm)
 	;;
 tag)
 	wait_loop "GitHub/v${VERSION}" tag_has_version "$VERSION"
-	wait_loop "GitHub/go/v${VERSION}" go_module_tag_has_version "$VERSION"
+	wait_loop "GitHub/sdk/go/v${VERSION}" go_module_tag_has_version "$VERSION"
 	;;
 release-assets)
 	wait_loop "GitHub Release C FFI v${VERSION}" release_has_ffi_assets "$VERSION"

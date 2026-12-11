@@ -3,7 +3,7 @@
 # Maintainer flow:
 #   1. Push tag vX.Y.Z (publish-git.sh creates the GitHub Release).
 #   2. This workflow builds libcyt_tool_compressor and uploads release assets.
-#   3. CI creates go/vX.Y.Z if missing (Go module release tag).
+#   3. CI creates sdk/go/vX.Y.Z if missing (Go module release tag).
 #
 # Runs in parallel with publish-crates.yml, publish-npm.yml, publish-pypi.yml.
 
@@ -54,24 +54,25 @@ jobs:
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
 
   ensure-go-module-tag:
-    name: Ensure go module tag
+    name: Ensure sdk/go module tag
     needs: resolve-version
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
           fetch-depth: 1
 
-      - name: Create go tag if missing
+      - name: Create sdk/go tag if missing
         env:
           VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
           set -euo pipefail
           release_tag="v${VERSION}"
-          go_tag="go/v${VERSION}"
+          go_tag="sdk/go/v${VERSION}"
 
           if git ls-remote --exit-code origin "refs/tags/${go_tag}" >/dev/null 2>&1; then
             remote_sha="$(git ls-remote origin "refs/tags/${go_tag}" | awk '{print $1}')"
@@ -110,7 +111,7 @@ jobs:
           - runner: windows-11-arm
             target: aarch64-pc-windows-msvc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: refs/tags/v${{ needs.resolve-version.outputs.version }}
