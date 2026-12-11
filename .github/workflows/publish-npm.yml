@@ -200,6 +200,9 @@ jobs:
       url: https://www.npmjs.com/package/cyt-tool-compressor
     permissions:
       id-token: write
+    env:
+      # Trusted publishing needs npm >= 11.5.1; pinned for reproducibility.
+      NPM_VERSION: "12.2.3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -221,15 +224,11 @@ jobs:
           grep -v '^always-auth=' "$npmrc" >"${npmrc}.tmp"
           mv "${npmrc}.tmp" "$npmrc"
 
-      - name: Verify npm OIDC auth
+      - name: Install pinned npm for trusted publishing
         run: |
-          set -euo pipefail
+          npm install -g "npm@${NPM_VERSION}"
           npm --version
           node --version
-          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-            echo "::error::NODE_AUTH_TOKEN is empty; id-token / setup-node misconfigured"
-            exit 1
-          fi
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
