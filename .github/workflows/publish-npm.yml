@@ -217,6 +217,7 @@ jobs:
         with:
           node-version: "22"
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
       - run: npm install -g npm@12.2.3
 
@@ -231,4 +232,4 @@ jobs:
           shopt -s nullglob
           tarballs=(npm-package/*.tgz)
           [[ ${#tarballs[@]} -eq 1 ]] || { echo "::error::expected one tarball"; exit 1; }
-          npm publish "./${tarballs[0]}" --access public
+          npm publish "./${tarballs[0]}" --provenance --access public
