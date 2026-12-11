@@ -213,12 +213,14 @@ jobs:
       - name: Upload GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          # gh needs an explicit repo when this job has no actions/checkout (no local .git).
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.resolve-version.outputs.version }}
         run: |
           set -euo pipefail
           tag="v${VERSION}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::GitHub Release ${tag} not found. Create it (publish-git.sh), then re-run."
+            echo "::error::GitHub Release ${tag} not found on ${GH_REPO}. Run publish-git.sh (or create the release), then re-run."
             exit 1
           fi
           gh release upload "$tag" release-assets/* --clobber
