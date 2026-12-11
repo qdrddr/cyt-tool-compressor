@@ -430,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "cyt-tool-compressor"
-version = "2.18.9"
+version = "2.18.10"
 dependencies = [
  "cbindgen",
  "clap",
