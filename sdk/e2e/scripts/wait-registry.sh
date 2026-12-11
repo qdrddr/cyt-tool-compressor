@@ -32,7 +32,8 @@ if ver not in releases or not releases[ver]:
 	fi
 	local dir
 	dir="$(mktemp -d)"
-	if ! uv venv "${dir}/.venv" --python 3.12 -q 2>/dev/null; then
+	# Use UV_PYTHON from astral-sh/setup-uv in CI when set.
+	if ! uv venv "${dir}/.venv" -q 2>/dev/null; then
 		rm -rf "$dir"
 		return 1
 	fi
